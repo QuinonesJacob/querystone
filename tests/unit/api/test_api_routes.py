@@ -1,5 +1,5 @@
 """Every /api/v1 route: a happy path and at least one error path, with the contract's
-status mapping (src/cteforge/api/CLAUDE.md)."""
+status mapping (src/querystone/api/CLAUDE.md)."""
 
 from __future__ import annotations
 
@@ -495,7 +495,7 @@ def test_users(api, check_error) -> None:
     for u in users:
         assert "token" not in u and u["active"] is True
         assert [t["name"] for t in u["tokens"]] == ["default"]
-        assert all(t["prefix"].startswith("cfg_pat_") for t in u["tokens"])
+        assert all(t["prefix"].startswith("qs_pat_") for t in u["tokens"])
     check_error(api.get("/users", "ann"), 403, "PermissionDeniedError")
 
 
@@ -705,7 +705,7 @@ def test_settings(api, check_error) -> None:
     unset = {
         "mode": "open",
         "default_connection": None,
-        "effective_default_connection": "demo",  # CTEFORGE_DEFAULT_PROFILE
+        "effective_default_connection": "demo",  # QUERYSTONE_DEFAULT_PROFILE
         "issues": [],
     }
     assert api.get("/settings", "root").json() == unset

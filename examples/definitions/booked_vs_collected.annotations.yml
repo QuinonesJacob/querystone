@@ -1,5 +1,5 @@
 # What a person (or an LLM via propose_definition) says about the trusted query.
-# Literal IDs come from: cteforge parse examples/queries/booked_vs_collected.sql
+# Literal IDs come from: querystone parse examples/queries/booked_vs_collected.sql
 # Shows: one variable bound in two places (ADR 0015), a value wrapped in strptime with a
 # format suggested by the SQL (ADR 0014), and a number inside arithmetic with a unit.
 id: booked_vs_collected

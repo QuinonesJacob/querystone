@@ -1,5 +1,5 @@
 # Annotations for trace_tool_errors.sql (ClickHouse, ADR 0025). Literal and grain IDs come
-# from: cteforge parse (QueryAnalysis.literals / .grains) with dialect clickhouse.
+# from: querystone parse (QueryAnalysis.literals / .grains) with dialect clickhouse.
 id: tool_call_error_rate
 title: Tool-call error rate by tool
 meaning: >-

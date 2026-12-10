@@ -5,16 +5,16 @@ from __future__ import annotations
 import duckdb
 import pytest
 
-from cteforge.compose.relationship import (
+from querystone.compose.relationship import (
     claimed_sides,
     consistent,
     relationship_of,
     relationship_query,
     side,
 )
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import RenderError
-from cteforge.parsing.analyze import parse
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import RenderError
+from querystone.parsing.analyze import parse
 
 
 def test_query_counts_rows_and_distinct_keys() -> None:

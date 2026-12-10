@@ -1,15 +1,15 @@
-"""Bearer auth, CTEFORGE_AUTH=off on loopback only, and the local-only guards (ADR 0018)."""
+"""Bearer auth, QUERYSTONE_AUTH=off on loopback only, and the local-only guards (ADR 0018)."""
 
 from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
 
-from cteforge.api.app import create_app
-from cteforge.api.auth import bearer_token, is_loopback
-from cteforge.domain.errors import PolicyError
-from cteforge.domain.users import ActorKind, UserRole
-from cteforge.services.context import AuthMode
+from querystone.api.app import create_app
+from querystone.api.auth import bearer_token, is_loopback
+from querystone.domain.errors import PolicyError
+from querystone.domain.users import ActorKind, UserRole
+from querystone.services.context import AuthMode
 
 BASE_URL = "http://127.0.0.1:8765"
 
@@ -85,12 +85,12 @@ LOCAL_PEER = ("127.0.0.1", 50000)  # The TCP peer of an auth-off request (ASGI s
 @pytest.mark.parametrize("host", ["0.0.0.0", "192.168.1.10", "example.com"])
 def test_auth_off_refused_off_loopback(new_context, host: str) -> None:
     with new_context(auth=AuthMode.OFF) as ctx:
-        with pytest.raises(PolicyError, match="CTEFORGE_AUTH=off"):
+        with pytest.raises(PolicyError, match="QUERYSTONE_AUTH=off"):
             create_app(ctx, host=host)
 
 
 def test_auth_off_refused_for_env_bind_host(new_context, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CTEFORGE_BIND_HOST", "0.0.0.0")
+    monkeypatch.setenv("QUERYSTONE_BIND_HOST", "0.0.0.0")
     with new_context(auth=AuthMode.OFF) as ctx:
         with pytest.raises(PolicyError):
             create_app(ctx)
@@ -130,7 +130,7 @@ def test_auth_off_rejects_foreign_host_and_origin(new_context, tmp_path, check_e
 
 
 def test_auth_off_with_unknown_local_user_is_403(new_context, tmp_path, check_error) -> None:
-    from cteforge.services import admin
+    from querystone.services import admin
 
     with new_context(auth=AuthMode.OFF, user="ghost") as ctx:
         admin.bootstrap_admin(ctx, "root")  # users exist, "ghost" is not one of them
@@ -144,7 +144,7 @@ def test_new_token_works_and_revoking_the_old_one_stops_it(api, check_error) -> 
     response = api.post("/me/tokens", "vic", {"name": "new laptop"})
     assert response.status_code == 201
     new = response.json()["token"]
-    assert new != old and new.startswith("cfg_pat_")
+    assert new != old and new.startswith("qs_pat_")
     [default] = [t for t in api.get("/me/tokens", "vic").json() if t["name"] == "default"]
     assert response.json()["info"]["parent_token_id"] == default["id"]  # minted by it
     headers = {"Authorization": f"Bearer {new}"}
@@ -205,11 +205,11 @@ def test_factory_without_ctx_opens_and_closes_context(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """uvicorn's factory call: config from the environment, context owned by the lifespan."""
-    monkeypatch.setenv("CTEFORGE_DB_URL", f"sqlite:///{tmp_path / 'env.db'}")
-    monkeypatch.setenv("CTEFORGE_AUTH", "off")
-    monkeypatch.setenv("CTEFORGE_USER", "envuser")
-    monkeypatch.delenv("CTEFORGE_CONNECTIONS", raising=False)
-    monkeypatch.delenv("CTEFORGE_DEFAULT_PROFILE", raising=False)
+    monkeypatch.setenv("QUERYSTONE_DB_URL", f"sqlite:///{tmp_path / 'env.db'}")
+    monkeypatch.setenv("QUERYSTONE_AUTH", "off")
+    monkeypatch.setenv("QUERYSTONE_USER", "envuser")
+    monkeypatch.delenv("QUERYSTONE_CONNECTIONS", raising=False)
+    monkeypatch.delenv("QUERYSTONE_DEFAULT_PROFILE", raising=False)
     app = create_app(web_dist=tmp_path / "none")
     assert app.state.ctx is None
     with TestClient(app, base_url=BASE_URL, client=LOCAL_PEER) as client:
@@ -223,7 +223,7 @@ def test_factory_without_ctx_opens_and_closes_context(
 
 
 def test_factory_refuses_auth_off_from_env_off_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CTEFORGE_AUTH", "off")
+    monkeypatch.setenv("QUERYSTONE_AUTH", "off")
     with pytest.raises(PolicyError):
         create_app(host="10.0.0.5")
 

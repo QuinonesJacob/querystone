@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { countProposals } from "../api/endpoints";
 
-const EVENT = "cteforge:proposals-changed";
+const EVENT = "querystone:proposals-changed";
 /** Background refresh interval while the tab is visible. */
 export const PENDING_REFRESH_MS = 5 * 60_000;
 

@@ -7,7 +7,7 @@ import datetime as dt
 import pytest
 from pydantic import ValidationError
 
-from cteforge.domain.access import (
+from querystone.domain.access import (
     ADMIN_ONLY_TOOLS,
     ALL_TOOLS,
     BUILTIN_ROLES,
@@ -20,7 +20,7 @@ from cteforge.domain.access import (
     sorted_tools,
     tool_group,
 )
-from cteforge.domain.users import ActorKind, User, UserRole
+from querystone.domain.users import ActorKind, User, UserRole
 
 T0 = dt.datetime(2026, 11, 17, tzinfo=dt.UTC)
 
@@ -91,7 +91,7 @@ def test_token_info_usable_at() -> None:
         id="t",
         user_name="u",
         name="n",
-        prefix="cfg_pat_abcd",
+        prefix="qs_pat_abcde",
         created_at=T0,
         created_by="u",
         expires_at=T0 + dt.timedelta(days=1),

@@ -1,29 +1,29 @@
 """The MySQL connector against a REAL MySQL 8 server (opt-in; ADR 0028).
 
-Skipped unless CTEFORGE_TEST_MYSQL_URL is set. No server is started by the tests: point them
+Skipped unless QUERYSTONE_TEST_MYSQL_URL is set. No server is started by the tests: point them
 at one you run (a local server, a CI service container or a test instance — never
 production).
 
 1. Prepare the server once, as an administrator (creates database `shop` with a synthetic
-   dataset, user `cteforge_ro` with SELECT only, and the write probe `cteforge_probe`; see
+   dataset, user `querystone_ro` with SELECT only, and the write probe `querystone_probe`; see
    tests/fixtures/mysql/live_setup.py):
 
-       export CTEFORGE_TEST_MYSQL_URL=mysql://127.0.0.1:3306
-       export CTEFORGE_TEST_MYSQL_ADMIN_USER=root
-       export CTEFORGE_TEST_MYSQL_ADMIN_PASSWORD=...
-       export CTEFORGE_TEST_MYSQL_PASSWORD=...                  # for cteforge_ro
+       export QUERYSTONE_TEST_MYSQL_URL=mysql://127.0.0.1:3306
+       export QUERYSTONE_TEST_MYSQL_ADMIN_USER=root
+       export QUERYSTONE_TEST_MYSQL_ADMIN_PASSWORD=...
+       export QUERYSTONE_TEST_MYSQL_PASSWORD=...                  # for querystone_ro
        uv sync --extra mysql
        uv run python tests/fixtures/mysql/live_setup.py
 
-2. Run the tests (they connect only as cteforge_ro, and cteforge_probe for one test):
+2. Run the tests (they connect only as querystone_ro, and querystone_probe for one test):
 
        uv run pytest tests/integration/test_mysql_live.py -v
 
    TLS: verified by default. For a server with an auto-generated certificate (the mysql:8
-   image) set CTEFORGE_TEST_MYSQL_VERIFY=0 (encrypted, not verified), or
-   CTEFORGE_TEST_MYSQL_SSL_CA=<ca.pem> to verify against that CA without the host name;
-   CTEFORGE_TEST_MYSQL_SSL_DISABLED=1 for a server without TLS. Optional:
-   CTEFORGE_TEST_MYSQL_USER (default cteforge_ro).
+   image) set QUERYSTONE_TEST_MYSQL_VERIFY=0 (encrypted, not verified), or
+   QUERYSTONE_TEST_MYSQL_SSL_CA=<ca.pem> to verify against that CA without the host name;
+   QUERYSTONE_TEST_MYSQL_SSL_DISABLED=1 for a server without TLS. Optional:
+   QUERYSTONE_TEST_MYSQL_USER (default querystone_ro).
 
 Covers: column types, EXPLAIN, run with a row limit, refusal of writes / DDL / INTO OUTFILE
 / multi-statements, the READ ONLY transaction, timeout, error scrubbing, hostile text values
@@ -42,22 +42,22 @@ from urllib.parse import urlparse
 
 import pytest
 
-from cteforge.domain.codec import annotations_from_yaml
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.domain.issues import Severity
-from cteforge.domain.models import Annotation, Definition
-from cteforge.domain.variables import VariableType
-from cteforge.parsing.analyze import analyze, referenced_tables
-from cteforge.templating.render import render
-from cteforge.templating.roundtrip import roundtrip_check
-from cteforge.templating.template import apply_annotations
+from querystone.domain.codec import annotations_from_yaml
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.domain.issues import Severity
+from querystone.domain.models import Annotation, Definition
+from querystone.domain.variables import VariableType
+from querystone.parsing.analyze import analyze, referenced_tables
+from querystone.templating.render import render
+from querystone.templating.roundtrip import roundtrip_check
+from querystone.templating.template import apply_annotations
 
-URL = os.environ.get("CTEFORGE_TEST_MYSQL_URL")
-PASSWORD_VAR = "CTEFORGE_TEST_MYSQL_PASSWORD"
+URL = os.environ.get("QUERYSTONE_TEST_MYSQL_URL")
+PASSWORD_VAR = "QUERYSTONE_TEST_MYSQL_PASSWORD"
 pytestmark = pytest.mark.skipif(
-    not URL, reason="set CTEFORGE_TEST_MYSQL_URL to run the live MySQL tests"
+    not URL, reason="set QUERYSTONE_TEST_MYSQL_URL to run the live MySQL tests"
 )
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "mysql"
 MY = Dialect.MYSQL
@@ -74,14 +74,14 @@ def profile(**overrides) -> WarehouseProfile:
         "host": parsed.hostname or "127.0.0.1",
         "port": parsed.port or 3306,
         "database": "shop",
-        "user": os.environ.get("CTEFORGE_TEST_MYSQL_USER", "cteforge_ro"),
+        "user": os.environ.get("QUERYSTONE_TEST_MYSQL_USER", "querystone_ro"),
     }
-    if os.environ.get("CTEFORGE_TEST_MYSQL_SSL_DISABLED") == "1":
+    if os.environ.get("QUERYSTONE_TEST_MYSQL_SSL_DISABLED") == "1":
         options["ssl_disabled"] = True
-    elif os.environ.get("CTEFORGE_TEST_MYSQL_SSL_CA"):
-        options["ssl_ca"] = os.environ["CTEFORGE_TEST_MYSQL_SSL_CA"]
+    elif os.environ.get("QUERYSTONE_TEST_MYSQL_SSL_CA"):
+        options["ssl_ca"] = os.environ["QUERYSTONE_TEST_MYSQL_SSL_CA"]
         options["ssl_verify_identity"] = False
-    elif os.environ.get("CTEFORGE_TEST_MYSQL_VERIFY") == "0":
+    elif os.environ.get("QUERYSTONE_TEST_MYSQL_VERIFY") == "0":
         options["ssl_verify_cert"] = False
     options |= overrides.pop("options", {})
     base = {
@@ -96,7 +96,7 @@ def profile(**overrides) -> WarehouseProfile:
 
 def connect(**overrides):
     pytest.importorskip("pymysql")
-    from cteforge.warehouse.mysql import MySQLWarehouse
+    from querystone.warehouse.mysql import MySQLWarehouse
 
     return MySQLWarehouse(profile(**overrides))
 
@@ -160,9 +160,9 @@ def test_wide_results_are_cut_and_the_connection_stays_usable(wh):
         "TRUNCATE TABLE shop.orders",
         "CREATE TABLE shop.x (a INT)",
         "CREATE TEMPORARY TABLE tmp (a INT)",
-        "SELECT * FROM shop.orders INTO OUTFILE '/var/lib/mysql-files/cteforge.txt'",
-        "SELECT * FROM shop.orders INTO DUMPFILE '/tmp/cteforge.bin'",
-        "GRANT SELECT ON shop.* TO 'cteforge_ro'@'%'",
+        "SELECT * FROM shop.orders INTO OUTFILE '/var/lib/mysql-files/querystone.txt'",
+        "SELECT * FROM shop.orders INTO DUMPFILE '/tmp/querystone.bin'",
+        "GRANT SELECT ON shop.* TO 'querystone_ro'@'%'",
         "SET GLOBAL max_execution_time = 0",
     ],
 )
@@ -184,9 +184,9 @@ def test_multi_statement_is_refused(wh):
 
 
 def test_read_only_transaction_refuses_a_write_the_grants_allow():
-    """cteforge_probe may INSERT into shop.probe; the connector's READ ONLY transaction
+    """querystone_probe may INSERT into shop.probe; the connector's READ ONLY transaction
     still refuses it (defence in depth)."""
-    probe = connect(options={"user": "cteforge_probe"})
+    probe = connect(options={"user": "querystone_probe"})
     try:
         with pytest.raises(WarehouseError, match="(?i)read only"):
             probe.run("INSERT INTO shop.probe (id) VALUES (1)", 1)
@@ -210,7 +210,7 @@ def test_timeout_and_the_connection_works_afterwards():
 
 def test_wrong_password_error_is_scrubbed(monkeypatch):
     monkeypatch.setenv(PASSWORD_VAR, "definitely-not-the-password-1234")
-    user = os.environ.get("CTEFORGE_TEST_MYSQL_USER", "cteforge_ro")
+    user = os.environ.get("QUERYSTONE_TEST_MYSQL_USER", "querystone_ro")
     host = urlparse(URL or "").hostname or ""
     with pytest.raises(WarehouseError, match="Access denied") as info:
         connect()

@@ -7,15 +7,15 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from cteforge.domain.audit import AuditEvent, AuditKind
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import CodecError, NotFoundError, PolicyError
-from cteforge.domain.models import TeamMode
-from cteforge.domain.users import ActorKind
-from cteforge.embedding.base import ModelStatus
-from cteforge.embedding.fastembed_model import FastEmbedEmbedder
-from cteforge.services.context import (
+from querystone.domain.audit import AuditEvent, AuditKind
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import CodecError, NotFoundError, PolicyError
+from querystone.domain.models import TeamMode
+from querystone.domain.users import ActorKind
+from querystone.embedding.base import ModelStatus
+from querystone.embedding.fastembed_model import FastEmbedEmbedder
+from querystone.services.context import (
     MODE_SETTING,
     AppConfig,
     AuthMode,
@@ -24,14 +24,14 @@ from cteforge.services.context import (
     set_team_mode,
     team_mode,
 )
-from cteforge.services.context import default_embedder as REAL_DEFAULT_EMBEDDER
+from querystone.services.context import default_embedder as REAL_DEFAULT_EMBEDDER
 
 FIXED = dt.datetime(2026, 11, 16, 12, 0, tzinfo=dt.UTC)
 
 
 def test_from_env_defaults() -> None:
     config = AppConfig.from_env({})
-    assert config.db_url == "sqlite:///cteforge.db"
+    assert config.db_url == "sqlite:///querystone.db"
     assert config.connections_path is None
     assert config.default_profile is None
     assert config.auth is AuthMode.ON and config.auth_enabled
@@ -41,11 +41,11 @@ def test_from_env_defaults() -> None:
 def test_from_env_reads_every_variable(tmp_path: Path) -> None:
     config = AppConfig.from_env(
         {
-            "CTEFORGE_DB_URL": "sqlite://",
-            "CTEFORGE_CONNECTIONS": str(tmp_path / "c.yml"),
-            "CTEFORGE_DEFAULT_PROFILE": "demo",
-            "CTEFORGE_AUTH": "OFF",
-            "CTEFORGE_USER": " jq ",
+            "QUERYSTONE_DB_URL": "sqlite://",
+            "QUERYSTONE_CONNECTIONS": str(tmp_path / "c.yml"),
+            "QUERYSTONE_DEFAULT_PROFILE": "demo",
+            "QUERYSTONE_AUTH": "OFF",
+            "QUERYSTONE_USER": " jq ",
         }
     )
     assert config.db_url == "sqlite://"
@@ -56,13 +56,13 @@ def test_from_env_reads_every_variable(tmp_path: Path) -> None:
 
 
 def test_from_env_blank_values_count_as_unset() -> None:
-    config = AppConfig.from_env({"CTEFORGE_USER": "  ", "CTEFORGE_DB_URL": ""})
-    assert config.user == "local" and config.db_url == "sqlite:///cteforge.db"
+    config = AppConfig.from_env({"QUERYSTONE_USER": "  ", "QUERYSTONE_DB_URL": ""})
+    assert config.user == "local" and config.db_url == "sqlite:///querystone.db"
 
 
 def test_from_env_reads_process_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CTEFORGE_USER", "from-env")
-    monkeypatch.setenv("CTEFORGE_AUTH", "off")
+    monkeypatch.setenv("QUERYSTONE_USER", "from-env")
+    monkeypatch.setenv("QUERYSTONE_AUTH", "off")
     config = AppConfig.from_env()
     assert config.user == "from-env" and config.auth is AuthMode.OFF
 
@@ -70,13 +70,13 @@ def test_from_env_reads_process_environment(monkeypatch: pytest.MonkeyPatch) -> 
 def test_meaning_search_settings(tmp_path: Path) -> None:
     default = AppConfig.from_env({})
     assert default.search_embeddings is True and default.embed_cache is None
-    assert default.embed_cache_dir == Path("~/.cache/cteforge/models").expanduser()
+    assert default.embed_cache_dir == Path("~/.cache/querystone/models").expanduser()
     config = AppConfig.from_env(
-        {"CTEFORGE_SEARCH_EMBEDDINGS": "OFF", "CTEFORGE_EMBED_CACHE": str(tmp_path / "m")}
+        {"QUERYSTONE_SEARCH_EMBEDDINGS": "OFF", "QUERYSTONE_EMBED_CACHE": str(tmp_path / "m")}
     )
     assert config.search_embeddings is False and config.embed_cache_dir == tmp_path / "m"
-    with pytest.raises(PolicyError, match="CTEFORGE_SEARCH_EMBEDDINGS"):
-        AppConfig.from_env({"CTEFORGE_SEARCH_EMBEDDINGS": "maybe"})
+    with pytest.raises(PolicyError, match="QUERYSTONE_SEARCH_EMBEDDINGS"):
+        AppConfig.from_env({"QUERYSTONE_SEARCH_EMBEDDINGS": "maybe"})
 
 
 def test_default_embedder_is_lazy_and_follows_config(tmp_path: Path) -> None:
@@ -88,8 +88,8 @@ def test_default_embedder_is_lazy_and_follows_config(tmp_path: Path) -> None:
 
 
 def test_invalid_auth_value_is_refused() -> None:
-    with pytest.raises(PolicyError, match="CTEFORGE_AUTH"):
-        AppConfig.from_env({"CTEFORGE_AUTH": "maybe"})
+    with pytest.raises(PolicyError, match="QUERYSTONE_AUTH"):
+        AppConfig.from_env({"QUERYSTONE_AUTH": "maybe"})
 
 
 def test_config_rejects_blank_user() -> None:
@@ -193,7 +193,7 @@ def test_team_mode_default_set_and_fail_safe() -> None:
             "postgresql://h/db?password=***&sslmode=require",
         ),
         ("postgresql://u@h/db", "postgresql://u@h/db"),
-        ("sqlite:///cteforge.db", "sqlite:///cteforge.db"),
+        ("sqlite:///querystone.db", "sqlite:///querystone.db"),
         ("sqlite://", "sqlite://"),
     ],
 )

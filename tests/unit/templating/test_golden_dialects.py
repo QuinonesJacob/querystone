@@ -35,13 +35,13 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.codec import annotations_from_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.issues import IssueCode
-from cteforge.domain.models import Definition
-from cteforge.parsing.analyze import analyze
-from cteforge.templating.render import render
-from cteforge.templating.template import apply_annotations
+from querystone.domain.codec import annotations_from_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.issues import IssueCode
+from querystone.domain.models import Definition
+from querystone.parsing.analyze import analyze
+from querystone.templating.render import render
+from querystone.templating.template import apply_annotations
 
 GOLDEN = Path(__file__).resolve().parents[2] / "golden"
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"

@@ -7,20 +7,20 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.audit import AuditKind
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import PolicyError
-from cteforge.domain.models import (
+from querystone.domain.audit import AuditKind
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import PolicyError
+from querystone.domain.models import (
     DefinitionState,
     JoinEdge,
     JoinKey,
 )
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.files.definitions import load_definition
-from cteforge.services import catalog
-from cteforge.services.cards import card_from_definition
-from cteforge.services.context import AppConfig, AppContext, open_context
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.files.definitions import load_definition
+from querystone.services import catalog
+from querystone.services.cards import card_from_definition
+from querystone.services.context import AppConfig, AppContext, open_context
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 AGENT = User(name="claude-agent", role=UserRole.VIEWER, kind=ActorKind.AGENT)
@@ -83,8 +83,8 @@ def test_list_joins_by_table_and_known(ctx: AppContext) -> None:
 
 
 def test_list_joins_pending_proposals_only_for_proposal_readers(ctx: AppContext) -> None:
-    from cteforge.domain.access import Tool
-    from cteforge.services.propose_other import propose_join
+    from querystone.domain.access import Tool
+    from querystone.services.propose_other import propose_join
 
     ctx.store.upsert_join(_edge(sources=["realization_rate"], usage_count=1))
     set_mode_strict(ctx)
@@ -99,8 +99,8 @@ def test_list_joins_pending_proposals_only_for_proposal_readers(ctx: AppContext)
 
 
 def set_mode_strict(ctx: AppContext) -> None:
-    from cteforge.domain.models import TeamMode
-    from cteforge.services.context import set_team_mode
+    from querystone.domain.models import TeamMode
+    from querystone.services.context import set_team_mode
 
     set_team_mode(ctx, TeamMode.STRICT)
 

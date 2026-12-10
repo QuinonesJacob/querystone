@@ -13,10 +13,10 @@ server or send definitions to a third party.
   from its fields: title, meaning, use/don't-use notes, keywords, variables with
   descriptions, outputs, grain, tables and joins. The structured fields stay the source
   of truth; the document is derived.
-- **Embedding model runs inside the cteforge server**: `BAAI/bge-small-en-v1.5` via
+- **Embedding model runs inside the Querystone server**: `BAAI/bge-small-en-v1.5` via
   `fastembed` (ONNX on CPU, no PyTorch, MIT/Apache licences). Downloaded once on first use;
   it can be pre-downloaded for servers without internet access.
-- **Vectors live in cteforge's own database** (a plain table, whatever `CTEFORGE_DB_URL`
+- **Vectors live in Querystone's own database** (a plain table, whatever `QUERYSTONE_DB_URL`
   is), tagged with the model name; compared in Python (libraries are thousands of
   definitions, so milliseconds). No separate vector database. A model change re-embeds.
 - **Hybrid ranking**: keyword (ADR 0017) and meaning results merged by reciprocal rank
@@ -35,7 +35,7 @@ server or send definitions to a third party.
 - Vectors are written when a version is applied, only if the model is already loaded (an
   approval never waits for a download); searches fill in missing ones; `serve` and stdio
   `mcp` load the model and backfill in the background and answer by keyword meanwhile;
-  `cteforge search-index rebuild | download-model` for admins and offline servers.
+  `querystone search-index rebuild | download-model` for admins and offline servers.
 - Fusion: RRF with k = 60 (equal scores share a rank). Only definitions with cosine
   similarity ≥ 0.58 and within 0.08 of the query's best similarity count as meaning
   matches; others contribute nothing, so they cannot reorder keyword hits.

@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from cteforge.api.app import REPO_WEB_DIST, create_app, resolve_web_dist
-from cteforge.services import search
+from querystone.api.app import REPO_WEB_DIST, create_app, resolve_web_dist
+from querystone.services import search
 
 BASE_URL = "http://127.0.0.1:8765"
-INDEX = "<!doctype html><title>cteforge test shell</title><div id=root></div>"
+INDEX = "<!doctype html><title>querystone test shell</title><div id=root></div>"
 
 
 @pytest.fixture
@@ -89,7 +89,7 @@ def test_api_and_mcp_paths_never_fall_back(gui, check_error) -> None:
 
 
 def test_web_dist_from_env(ctx, dist: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CTEFORGE_WEB_DIST", str(dist))
+    monkeypatch.setenv("QUERYSTONE_WEB_DIST", str(dist))
     assert resolve_web_dist() == dist.resolve()
     with TestClient(create_app(ctx), base_url=BASE_URL) as client:
         assert client.get("/").text == INDEX
@@ -136,7 +136,7 @@ def test_unexpected_error_is_generic_500(
         raise RuntimeError("postgresql://admin:hunter2@db/prod exploded")
 
     monkeypatch.setattr(search, "search", boom)
-    with caplog.at_level("ERROR", logger="cteforge.api"):
+    with caplog.at_level("ERROR", logger="querystone.api"):
         response = api.get("/definitions", "vic")
     error = check_error(response, 500, "InternalError")
     assert error == {"type": "InternalError", "message": "internal error", "issues": []}

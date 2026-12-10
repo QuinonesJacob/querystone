@@ -9,24 +9,24 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.audit import AuditKind, AuditOutcome
-from cteforge.domain.codec import definition_to_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import (
+from querystone.domain.audit import AuditKind, AuditOutcome
+from querystone.domain.codec import definition_to_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import (
     NotFoundError,
     PermissionDeniedError,
     PolicyError,
     StaleVersionError,
 )
-from cteforge.domain.models import Definition, DefinitionState, JoinKey, TeamMode
-from cteforge.domain.proposals import Proposal, ProposalKind
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.files.definitions import load_definition
-from cteforge.services import _apply, _audit, _library
-from cteforge.services.cards import json_safe, proposal_diff
-from cteforge.services.context import AppConfig, AppContext, open_context
-from cteforge.services.import_query import import_query
-from cteforge.services.review import withdraw
+from querystone.domain.models import Definition, DefinitionState, JoinKey, TeamMode
+from querystone.domain.proposals import Proposal, ProposalKind
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.files.definitions import load_definition
+from querystone.services import _apply, _audit, _library
+from querystone.services.cards import json_safe, proposal_diff
+from querystone.services.context import AppConfig, AppContext, open_context
+from querystone.services.import_query import import_query
+from querystone.services.review import withdraw
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "examples"

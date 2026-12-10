@@ -2,8 +2,8 @@
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.parsing.analyze import LiteralContext, analyze
+from querystone.domain.dialects import Dialect
+from querystone.parsing.analyze import LiteralContext, analyze
 
 SCHEMA = {"orders": {"id": "INTEGER", "created_at": "TIMESTAMP", "day": "DATE"}}
 

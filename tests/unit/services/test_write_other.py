@@ -12,18 +12,18 @@ from typing import Any
 import pytest
 import yaml
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import CodecError, PermissionDeniedError, PolicyError
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import DefinitionState, TeamMode
-from cteforge.domain.proposals import ProposalKind, ProposalStatus
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services import review
-from cteforge.services.context import AppConfig, AppContext, open_context, set_team_mode
-from cteforge.services.library_io import export_library, import_library
-from cteforge.services.propose import propose_definition, revise_definition
-from cteforge.services.propose_other import propose_join
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import CodecError, PermissionDeniedError, PolicyError
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import DefinitionState, TeamMode
+from querystone.domain.proposals import ProposalKind, ProposalStatus
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services import review
+from querystone.services.context import AppConfig, AppContext, open_context, set_team_mode
+from querystone.services.library_io import export_library, import_library
+from querystone.services.propose import propose_definition, revise_definition
+from querystone.services.propose_other import propose_join
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 FIXED = dt.datetime(2026, 11, 16, 9, 30, tzinfo=dt.UTC)
@@ -248,7 +248,7 @@ def test_relationship_claim_contradicted_by_the_data(ctx: AppContext) -> None:
 
 
 def test_annotate_and_add_refusals(ctx: AppContext) -> None:
-    from cteforge.domain.errors import NotFoundError
+    from querystone.domain.errors import NotFoundError
 
     with pytest.raises(NotFoundError):
         propose_join(ctx, ALICE, action="annotate", id="nope", notes="x")
@@ -546,7 +546,7 @@ def test_join_without_a_warehouse_waits_for_review() -> None:
 def test_older_join_proposal_is_stale_after_the_edge_changed(ctx: AppContext) -> None:
     """Regression: approving an older join proposal silently overwrote (and un-verified)
     an edge that changed after it was proposed."""
-    from cteforge.domain.errors import StaleVersionError
+    from querystone.domain.errors import StaleVersionError
 
     set_team_mode(ctx, TeamMode.STRICT)
     keys = [["account_id", "account_id"]]
@@ -603,7 +603,7 @@ def test_each_imported_proposal_is_audited_when_submitted(
     warehouse_copy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """If a later step fails, what was already applied still has its PROPOSE event."""
-    from cteforge.services import _apply
+    from querystone.services import _apply
 
     with _open(warehouse_copy) as source:
         _populate(source)
@@ -639,7 +639,7 @@ BOGUS_EDGE = "accounts__deals__account_id=deal_id"
 def test_relationship_is_counted_only_for_proposers_who_may_run_exploratory_sql(
     ctx: AppContext,
 ) -> None:
-    from cteforge.domain.access import Tool
+    from querystone.domain.access import Tool
 
     narrow = BOT.model_copy(update={"tools": frozenset({Tool.PROPOSE_JOIN})})
     out = propose_join(
@@ -660,7 +660,7 @@ def test_relationship_is_counted_only_for_proposers_who_may_run_exploratory_sql(
 def test_relationship_is_not_counted_when_columns_could_not_be_confirmed(
     ctx: AppContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from cteforge.domain.errors import WarehouseError
+    from querystone.domain.errors import WarehouseError
 
     warehouse = ctx.warehouses.get("demo")
     real = warehouse.column_types

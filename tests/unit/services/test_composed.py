@@ -11,18 +11,18 @@ from typing import Any
 import pytest
 import yaml
 
-from cteforge.domain.access import Tool
-from cteforge.domain.codec import definition_to_yaml
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import (
+from querystone.domain.access import Tool
+from querystone.domain.codec import definition_to_yaml
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import (
     CodecError,
     PermissionDeniedError,
     PolicyError,
     RenderError,
 )
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import (
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import (
     Composition,
     Definition,
     DefinitionRef,
@@ -30,13 +30,13 @@ from cteforge.domain.models import (
     TeamMode,
     TrustLabel,
 )
-from cteforge.domain.proposals import ProposalKind, ProposalStatus
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services import describe, library, propose, review
-from cteforge.services.context import AppConfig, AppContext, open_context, set_team_mode
-from cteforge.services.parse_query import parse_query
-from cteforge.services.revalidate import revalidate
-from cteforge.services.run import compile_and_run
+from querystone.domain.proposals import ProposalKind, ProposalStatus
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services import describe, library, propose, review
+from querystone.services.context import AppConfig, AppContext, open_context, set_team_mode
+from querystone.services.parse_query import parse_query
+from querystone.services.revalidate import revalidate
+from querystone.services.run import compile_and_run
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 META_KEYS = ("id", "title", "meaning", "keywords", "use_when", "dont_use_when", "grain")

@@ -1,6 +1,6 @@
 """End-to-end fixtures: the product wired together (API + GUI contract, real server, MCP).
 
-`e2e` marks tests that start real processes (cteforge demo / serve / mcp); they are slower
+`e2e` marks tests that start real processes (querystone demo / serve / mcp); they are slower
 but need nothing beyond the repo (DuckDB warehouse seeded in a tmp dir).
 """
 
@@ -17,7 +17,7 @@ WEB_DIST = ROOT / "web" / "dist"
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    config.addinivalue_line("markers", "e2e: starts real cteforge processes (demo, serve, mcp)")
+    config.addinivalue_line("markers", "e2e: starts real Querystone processes (demo, serve, mcp)")
 
 
 @pytest.fixture(scope="session")

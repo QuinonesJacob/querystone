@@ -8,17 +8,17 @@ turns → text and tool calls, hundreds of thousands of traces). Trusted SQL ove
 uses ClickHouse's own shapes: array columns (`has`, `hasAny`, lambdas, `ARRAY JOIN`),
 `Map` / JSON attributes, `toStartOf*` bucketing, `FINAL` / `SAMPLE` / `PREWHERE` /
 `LIMIT n BY` / `SETTINGS`. ClickHouse has its own query-parameter syntax `{name:Type}`,
-which sqlglot (30.31.0) parses as the same `exp.Placeholder` cteforge templates use
+which sqlglot (30.31.0) parses as the same `exp.Placeholder` Querystone templates use
 (ADR 0011), and its own read-only model (the `readonly` setting, not transactions).
 
 ## Decision
 - `Dialect.CLICKHOUSE` (sqlglot `clickhouse`): parsing, type mapping, literal rendering,
   grains, golden tests; a `clickhouse` connector (`warehouse/clickhouse.py`, extra
-  `cteforge[clickhouse]`).
+  `querystone[clickhouse]`).
 - **Placeholders.** Templates write `{name: Type}` (ClickHouse writes an untyped placeholder
   as `{name: }`, which does not parse back). The type is informational (text → String,
   number → Float64, date → Date, boolean → Bool); render replaces every placeholder with a
-  literal and cteforge never sends query parameters. Trusted SQL containing a query
+  literal and Querystone never sends query parameters. Trusted SQL containing a query
   parameter (`{x:String}`, `?`) is refused at analysis with a clear SqlParseError ("replace
   the parameter with a literal and mark it as a variable"): it would not run as written and
   would collide with template placeholders. A `{x:String}` inside a string literal is text.
@@ -48,7 +48,7 @@ which sqlglot (30.31.0) parses as the same `exp.Placeholder` cteforge templates 
   (toStartOf* ↔ toMonday, toStartOfInterval keeps toStartOfInterval, date_trunc keeps
   date_trunc), keeping the time-zone argument.
 - **Spelling kept.** sqlglot reads toStartOfMonth(x) as a TimestampTrunc and writes
-  `dateTrunc('MONTH', x)`. `parsing.analyze.generate` (used for every SQL text cteforge
+  `dateTrunc('MONTH', x)`. `parsing.analyze.generate` (used for every SQL text Querystone
   writes) writes these back under the name the SQL used (sqlglot keeps it in node meta),
   so trusted SQL keeps its functions and return types (dateTrunc's return type changed
   across ClickHouse versions). `date_trunc` / `dateTrunc` keep the name written and get a
@@ -67,7 +67,7 @@ which sqlglot (30.31.0) parses as the same `exp.Placeholder` cteforge templates 
   `Nullable(DateTime)`. Rendering ClickHouse definitions elsewhere maps `DateTime[64]` with
   a time zone to TIMESTAMPTZ and without one to a naive timestamp.
 - The connector is unit-tested against a fake driver; `tests/integration/test_clickhouse_live.py`
-  runs against a real server only when `CTEFORGE_TEST_CLICKHOUSE_URL` is set.
+  runs against a real server only when `QUERYSTONE_TEST_CLICKHOUSE_URL` is set.
 - **Verified live 2026-11-17** against ClickHouse 26.10.5.57 (official build, local,
   bound to 127.0.0.1): all 22 live tests pass — column types, EXPLAIN, limits, week
   starts, refusal of writes / DDL / `SETTINGS readonly = 0` / `url()` / multi-statement,

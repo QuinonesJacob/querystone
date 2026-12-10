@@ -26,18 +26,18 @@ from mcp.types import CallToolResult
 from starlette.applications import Starlette
 from starlette.routing import Mount
 
-from cteforge.domain.access import Tool
-from cteforge.domain.audit import AuditKind
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import PermissionDeniedError
-from cteforge.domain.issues import IssueCode
-from cteforge.domain.models import DefinitionState, TrustLabel
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.mcp import descriptions
-from cteforge.mcp.server import TOOL_NAMES, build_server, current_request, http_app
-from cteforge.services.context import AppConfig, AppContext, open_context
-from cteforge.services.propose import propose_definition
+from querystone.domain.access import Tool
+from querystone.domain.audit import AuditKind
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import PermissionDeniedError
+from querystone.domain.issues import IssueCode
+from querystone.domain.models import DefinitionState, TrustLabel
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.mcp import descriptions
+from querystone.mcp.server import TOOL_NAMES, build_server, current_request, http_app
+from querystone.services.context import AppConfig, AppContext, open_context
+from querystone.services.propose import propose_definition
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 
@@ -551,14 +551,14 @@ async def test_http_app_mounts_and_resolves_the_user_per_request(ctx: AppContext
 def _stdio_params(db_url: str, user: str, token: str | None = None) -> Any:
     from mcp.client.stdio import StdioServerParameters
 
-    env = dict(os.environ) | {"CTEFORGE_DB_URL": db_url, "CTEFORGE_USER": user}
-    env.pop("CTEFORGE_CONNECTIONS", None)
-    env.pop("CTEFORGE_TOKEN", None)
+    env = dict(os.environ) | {"QUERYSTONE_DB_URL": db_url, "QUERYSTONE_USER": user}
+    env.pop("QUERYSTONE_CONNECTIONS", None)
+    env.pop("QUERYSTONE_TOKEN", None)
     if token is not None:
-        env["CTEFORGE_TOKEN"] = token
+        env["QUERYSTONE_TOKEN"] = token
     return StdioServerParameters(
         command=sys.executable,
-        args=["-c", "from cteforge.mcp.server import run_stdio; run_stdio()"],
+        args=["-c", "from querystone.mcp.server import run_stdio; run_stdio()"],
         env=env,
     )
 
@@ -567,7 +567,7 @@ def _stdio_params(db_url: str, user: str, token: str | None = None) -> Any:
 async def test_run_stdio_serves_as_the_local_user(tmp_path: Path) -> None:
     from mcp.client.stdio import stdio_client
 
-    from cteforge.services import admin
+    from querystone.services import admin
 
     db_url = f"sqlite:///{tmp_path / 'stdio.db'}"
     with open_context(AppConfig(db_url=db_url)) as context:
@@ -579,7 +579,7 @@ async def test_run_stdio_serves_as_the_local_user(tmp_path: Path) -> None:
         assert init.instructions == descriptions.INSTRUCTIONS
         names = {t.name for t in (await session.list_tools()).tools}
         hits = await session.call_tool("search", {"query": "realization"})
-    # CTEFORGE_USER without a token: the role's defaults (a contributor's 14 tools).
+    # QUERYSTONE_USER without a token: the role's defaults (a contributor's 14 tools).
     assert names == set(TOOL_NAMES) - {"list_users", "manage_user", "manage_role"}
     assert ok(hits)["result"] == []
     with open_context(AppConfig(db_url=db_url)) as context:
@@ -590,13 +590,13 @@ async def test_run_stdio_serves_as_the_local_user(tmp_path: Path) -> None:
 
 def test_run_stdio_never_creates_the_local_user(tmp_path: Path, monkeypatch) -> None:
     """An agent's MCP client on a fresh store must not become its first human admin."""
-    from cteforge.mcp.server import run_stdio
+    from querystone.mcp.server import run_stdio
 
     db_url = f"sqlite:///{tmp_path / 'fresh.db'}"
-    monkeypatch.setenv("CTEFORGE_DB_URL", db_url)
-    monkeypatch.setenv("CTEFORGE_USER", "claude-agent")
-    monkeypatch.delenv("CTEFORGE_CONNECTIONS", raising=False)
-    monkeypatch.delenv("CTEFORGE_AUTH", raising=False)
+    monkeypatch.setenv("QUERYSTONE_DB_URL", db_url)
+    monkeypatch.setenv("QUERYSTONE_USER", "claude-agent")
+    monkeypatch.delenv("QUERYSTONE_CONNECTIONS", raising=False)
+    monkeypatch.delenv("QUERYSTONE_AUTH", raising=False)
     with pytest.raises(PermissionDeniedError, match="user add"):
         run_stdio()
     with open_context(AppConfig(db_url=db_url)) as context:
@@ -607,7 +607,7 @@ def test_run_stdio_never_creates_the_local_user(tmp_path: Path, monkeypatch) -> 
 async def test_run_stdio_with_a_token_shows_only_its_tools(tmp_path: Path) -> None:
     from mcp.client.stdio import stdio_client
 
-    from cteforge.services import admin
+    from querystone.services import admin
 
     db_url = f"sqlite:///{tmp_path / 'stdio.db'}"
     with open_context(AppConfig(db_url=db_url)) as context:
@@ -616,7 +616,7 @@ async def test_run_stdio_with_a_token_shows_only_its_tools(tmp_path: Path) -> No
         narrow = admin.create_token(
             context, root, "jo", name="support", tool_mode="only", include=["search"]
         )
-    # CTEFORGE_USER names someone else: the token decides who and what.
+    # QUERYSTONE_USER names someone else: the token decides who and what.
     params = _stdio_params(db_url, "root", token=narrow.token)
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
@@ -665,8 +665,8 @@ async def test_no_caller_means_no_tools(ctx: AppContext) -> None:
 
 @pytest.mark.anyio
 async def test_review_proposal_by_an_admin_agent(ctx: AppContext) -> None:
-    from cteforge.services import admin as admin_service
-    from cteforge.services.propose import revise_definition
+    from querystone.services import admin as admin_service
+    from querystone.services.propose import revise_definition
 
     admin_service.create_user(
         ctx, User(name="r", role=UserRole.ADMIN), "adminbot", "admin", "agent"
@@ -713,7 +713,7 @@ async def test_review_proposal_by_an_admin_agent(ctx: AppContext) -> None:
 
 @pytest.mark.anyio
 async def test_admin_agent_manages_users_and_roles_without_tokens(ctx: AppContext) -> None:
-    from cteforge.services import admin as admin_service
+    from querystone.services import admin as admin_service
 
     root, _ = admin_service.bootstrap_admin(ctx, "root")
     admin_service.create_user(ctx, root, "adminbot", "admin", "agent")
@@ -761,7 +761,7 @@ async def test_admin_agent_manages_users_and_roles_without_tokens(ctx: AppContex
     names = {u["name"] for u in overview["users"]}
     assert names == {"root", "adminbot", "helper"}
     root_view = next(u for u in overview["users"] if u["name"] == "root")
-    assert root_view["tokens"][0]["prefix"].startswith("cfg_pat_")
+    assert root_view["tokens"][0]["prefix"].startswith("qs_pat_")
     assert "support_bot" in {r["name"] for r in overview["roles"]}
     assert ctx.store.list_tokens("helper") == []
     assert not any(n.startswith("token") for n in TOOL_NAMES)  # no tool returns a token

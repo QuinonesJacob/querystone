@@ -1,5 +1,5 @@
 // Fetch wrapper: base path, bearer token, JSON, and error parsing that mirrors
-// {"error": {type, message, issues}} (src/cteforge/api/CLAUDE.md).
+// {"error": {type, message, issues}} (src/querystone/api/CLAUDE.md).
 import { getToken } from "./token";
 import type { Issue } from "./types";
 
@@ -100,7 +100,7 @@ export async function request<T>(method: string, path: string, opts: RequestOpti
     res = await fetch(buildUrl(path, opts.query), { method, headers, body, signal: opts.signal });
   } catch (exc) {
     if (exc instanceof DOMException && exc.name === "AbortError") throw exc;
-    throw new ApiError(0, "NetworkError", "Could not reach the cteforge server. Is it running?");
+    throw new ApiError(0, "NetworkError", "Could not reach the Querystone server. Is it running?");
   }
 
   const text = await res.text();

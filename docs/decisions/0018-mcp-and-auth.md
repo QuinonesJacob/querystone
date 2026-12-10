@@ -8,14 +8,14 @@ attributed for permissions and audit.
 
 ## Decision
 - Official `mcp` Python SDK (FastMCP). Two transports: **stdio** (local, acts as the user
-  named by `CTEFORGE_USER`) and **streamable HTTP** mounted on the API server.
+  named by `QUERYSTONE_USER`) and **streamable HTTP** mounted on the API server.
 - Auth on HTTP (API and MCP): bearer tokens. Tokens are random, shown once, stored as
   SHA-256 hashes; each maps to a user with a role: `viewer`, `contributor`, `approver`,
   `admin`. Agents get their own users with `actor_kind=agent`.
 - Permissions: viewer → search/render/run; contributor → propose; approver → approve/reject
   and verify; admin → users and settings. A definition `owner` may approve changes to it.
   Agents can never verify (ADR 0007).
-- Local single-user mode: `CTEFORGE_AUTH=off` makes every HTTP call act as the local admin;
+- Local single-user mode: `QUERYSTONE_AUTH=off` makes every HTTP call act as the local admin;
   refused unless the server binds to localhost, and every request must arrive on a
   loopback socket (ASGI peer and local address; never trusted from the Host header).
 
@@ -33,9 +33,9 @@ attributed for permissions and audit.
   it that changed the logic, and the author of every metadata-only version since. On
   approve(verify=True) of a metadata-only revision, the base version's authors count too.
   Otherwise the logic's author could verify their own SQL after anyone's cosmetic edit.
-- stdio MCP (`cteforge mcp`) never creates CTEFORGE_USER, even in an empty store: the
+- stdio MCP (`querystone mcp`) never creates QUERYSTONE_USER, even in an empty store: the
   process at the other end is an MCP client, usually an agent, and must not become the
-  first human admin. A person creates users first (`cteforge user add --bootstrap`). The
+  first human admin. A person creates users first (`querystone user add --bootstrap`). The
   CLI and auth-off HTTP (a person at this machine) still create the first local admin.
 
 ## Addendum (2026-11-16): the admin exemption is for human admins only
@@ -50,7 +50,7 @@ attributed for permissions and audit.
   migration, no schema-version bump).
 - Any authenticated user — every role, humans and agents — may set or clear **their own**
   default (`PUT /api/v1/me/preferences`); setting another user's needs `manage_users`
-  (admin; CLI `cteforge user dialect`). Audited as `admin` (`op=set_default_dialect`).
+  (admin; CLI `querystone user dialect`). Audited as `admin` (`op=set_default_dialect`).
 - When `parse_query` / `propose_definition` get no dialect: explicit → the user's default →
   the profile's dialect → PolicyError. Behaviour for a dialect that differs from the
   profile is unchanged (ADR 0013 addendum: `dialect_mismatch`, transpiled checks).

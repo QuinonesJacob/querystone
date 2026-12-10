@@ -1,9 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
-from cteforge.domain.issues import Issue, IssueCode, Severity
-from cteforge.domain.models import DefinitionState, TeamMode, TrustLabel
-from cteforge.trust import TrustInputs, TrustResult, assess
+from querystone.domain.issues import Issue, IssueCode, Severity
+from querystone.domain.models import DefinitionState, TeamMode, TrustLabel
+from querystone.trust import TrustInputs, TrustResult, assess
 
 V = DefinitionState.VERIFIED
 L = DefinitionState.LLM_ANNOTATED

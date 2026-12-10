@@ -2,10 +2,10 @@
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.variables import RangeShape
-from cteforge.parsing.analyze import LiteralContext as C
-from cteforge.parsing.analyze import analyze
+from querystone.domain.dialects import Dialect
+from querystone.domain.variables import RangeShape
+from querystone.parsing.analyze import LiteralContext as C
+from querystone.parsing.analyze import analyze
 
 D = Dialect.DUCKDB
 SCHEMA = {"deals": {"closed_at": "TIMESTAMP", "region": "VARCHAR", "amount": "DECIMAL(12,2)"}}

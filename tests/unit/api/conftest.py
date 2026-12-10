@@ -18,12 +18,12 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from cteforge.api.app import create_app
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.users import ActorKind, UserRole
-from cteforge.services import admin
-from cteforge.services.context import AppConfig, AppContext, open_context
+from querystone.api.app import create_app
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.users import ActorKind, UserRole
+from querystone.services import admin
+from querystone.services.context import AppConfig, AppContext, open_context
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 BASE_URL = "http://127.0.0.1:8765"
@@ -40,7 +40,7 @@ USERS = {
     "bot": (UserRole.CONTRIBUTOR, ActorKind.AGENT),
     "robo": (UserRole.APPROVER, ActorKind.AGENT),
 }
-ENV_KEYS = ("CTEFORGE_WEB_DIST", "CTEFORGE_BIND_HOST", "CTEFORGE_AUTH", "CTEFORGE_USER")
+ENV_KEYS = ("QUERYSTONE_WEB_DIST", "QUERYSTONE_BIND_HOST", "QUERYSTONE_AUTH", "QUERYSTONE_USER")
 
 
 @dataclass
@@ -119,7 +119,7 @@ def make_context(tmp_path: Path, warehouse_file: Path, **config: Any) -> AppCont
         ),
         WarehouseProfile(name="broken", dialect=Dialect.DUCKDB, options={"path": str(broken)}),
     ]
-    settings = {"db_url": f"sqlite:///{tmp_path / 'cteforge.db'}", "default_profile": "demo"}
+    settings = {"db_url": f"sqlite:///{tmp_path / 'querystone.db'}", "default_profile": "demo"}
     return open_context(AppConfig(**(settings | config)), profiles=profiles)
 
 

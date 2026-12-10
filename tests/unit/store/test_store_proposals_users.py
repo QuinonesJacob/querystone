@@ -4,11 +4,11 @@ import datetime as dt
 
 import pytest
 
-from cteforge.domain.errors import StoreError
-from cteforge.domain.issues import Issue, IssueCode, Severity
-from cteforge.domain.proposals import Proposal, ProposalKind, ProposalStatus
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.store import Store
+from querystone.domain.errors import StoreError
+from querystone.domain.issues import Issue, IssueCode, Severity
+from querystone.domain.proposals import Proposal, ProposalKind, ProposalStatus
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.store import Store
 
 T0 = dt.datetime(2026, 11, 16, 9, 0, tzinfo=dt.UTC)
 

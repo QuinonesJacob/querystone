@@ -2,10 +2,10 @@
 
 Run once per server, as an administrator (NOT as the read-only user):
 
-    export CTEFORGE_TEST_CLICKHOUSE_URL=http://localhost:8123      # or https://host:8443
-    export CTEFORGE_TEST_CLICKHOUSE_ADMIN_USER=default              # an admin user
-    export CTEFORGE_TEST_CLICKHOUSE_ADMIN_PASSWORD=...              # its password ('' if none)
-    export CTEFORGE_TEST_CLICKHOUSE_PASSWORD=...                    # chosen for cteforge_ro
+    export QUERYSTONE_TEST_CLICKHOUSE_URL=http://localhost:8123      # or https://host:8443
+    export QUERYSTONE_TEST_CLICKHOUSE_ADMIN_USER=default              # an admin user
+    export QUERYSTONE_TEST_CLICKHOUSE_ADMIN_PASSWORD=...              # its password ('' if none)
+    export QUERYSTONE_TEST_CLICKHOUSE_PASSWORD=...                    # chosen for querystone_ro
     uv sync --extra clickhouse
     uv run python tests/fixtures/clickhouse/live_setup.py
 
@@ -13,10 +13,10 @@ It (re)creates:
 - database `agent_traces` with a small deterministic, trace-shaped dataset: `traces`
   (3,000 rows; model, tags, attrs), `turns` (4 per trace: user / assistant / tool /
   assistant) and `tool_calls` (2 per assistant turn; ~1 in 7 has status 'error');
-- settings profile `cteforge_ro_profile`: readonly = 2 CONST (reads only; the query cannot
+- settings profile `querystone_ro_profile`: readonly = 2 CONST (reads only; the query cannot
   change readonly), allow_ddl = 0 CONST, max_execution_time = 60 MAX 300 (a query's own
   SETTINGS clause cannot raise its timeout past 300 s), max_memory_usage MAX 10 GB;
-- user `cteforge_ro` with that profile and only SELECT on agent_traces.* — the setup the
+- user `querystone_ro` with that profile and only SELECT on agent_traces.* — the setup the
   README recommends for real deployments.
 
 Synthetic data only. The password is passed to the server as a bound parameter.
@@ -29,8 +29,8 @@ import sys
 from urllib.parse import urlparse
 
 DATABASE = "agent_traces"
-USER = "cteforge_ro"
-PROFILE = "cteforge_ro_profile"
+USER = "querystone_ro"
+PROFILE = "querystone_ro_profile"
 
 SCHEMA = [
     f"CREATE DATABASE IF NOT EXISTS {DATABASE}",
@@ -106,11 +106,11 @@ ACCESS = [
 
 
 def main() -> int:
-    url = os.environ.get("CTEFORGE_TEST_CLICKHOUSE_URL")
-    password = os.environ.get("CTEFORGE_TEST_CLICKHOUSE_PASSWORD")
+    url = os.environ.get("QUERYSTONE_TEST_CLICKHOUSE_URL")
+    password = os.environ.get("QUERYSTONE_TEST_CLICKHOUSE_PASSWORD")
     if not url or not password:
         print(
-            "Set CTEFORGE_TEST_CLICKHOUSE_URL and CTEFORGE_TEST_CLICKHOUSE_PASSWORD (and the "
+            "Set QUERYSTONE_TEST_CLICKHOUSE_URL and QUERYSTONE_TEST_CLICKHOUSE_PASSWORD (and the "
             "ADMIN_USER / ADMIN_PASSWORD variables); see this file's docstring.",
             file=sys.stderr,
         )
@@ -122,8 +122,8 @@ def main() -> int:
         host=parsed.hostname,
         port=parsed.port,
         secure=parsed.scheme == "https",
-        username=os.environ.get("CTEFORGE_TEST_CLICKHOUSE_ADMIN_USER", "default"),
-        password=os.environ.get("CTEFORGE_TEST_CLICKHOUSE_ADMIN_PASSWORD", ""),
+        username=os.environ.get("QUERYSTONE_TEST_CLICKHOUSE_ADMIN_USER", "default"),
+        password=os.environ.get("QUERYSTONE_TEST_CLICKHOUSE_ADMIN_PASSWORD", ""),
         autogenerate_session_id=False,
     )
     try:

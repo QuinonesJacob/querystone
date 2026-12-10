@@ -7,10 +7,10 @@ import struct
 import pytest
 from sqlalchemy import update
 
-from cteforge.domain.errors import StoreError
-from cteforge.domain.search import SearchVector
-from cteforge.store import Store
-from cteforge.store import tables as t
+from querystone.domain.errors import StoreError
+from querystone.domain.search import SearchVector
+from querystone.store import Store
+from querystone.store import tables as t
 
 
 def vec(id: str, version: int = 1, model: str = "m1", values=(0.6, 0.8), sha="s1") -> SearchVector:

@@ -2,14 +2,14 @@
 
 Run once per server, as an administrator (NOT as the read-only user):
 
-    export CTEFORGE_TEST_MYSQL_URL=mysql://127.0.0.1:3306
-    export CTEFORGE_TEST_MYSQL_ADMIN_USER=root                # an admin user
-    export CTEFORGE_TEST_MYSQL_ADMIN_PASSWORD=...             # its password
-    export CTEFORGE_TEST_MYSQL_PASSWORD=...                   # chosen for cteforge_ro
+    export QUERYSTONE_TEST_MYSQL_URL=mysql://127.0.0.1:3306
+    export QUERYSTONE_TEST_MYSQL_ADMIN_USER=root                # an admin user
+    export QUERYSTONE_TEST_MYSQL_ADMIN_PASSWORD=...             # its password
+    export QUERYSTONE_TEST_MYSQL_PASSWORD=...                   # chosen for querystone_ro
     uv sync --extra mysql
     uv run python tests/fixtures/mysql/live_setup.py
 
-Optional: CTEFORGE_TEST_MYSQL_SSL_DISABLED=1 for a server without TLS (the admin connection
+Optional: QUERYSTONE_TEST_MYSQL_SSL_DISABLED=1 for a server without TLS (the admin connection
 otherwise uses PyMySQL's default: TLS when the server offers it, not verified — this is
 test tooling, never the connector).
 
@@ -18,10 +18,10 @@ It (re)creates:
   FR / US / GB), `orders` (5,000 rows over 2026-01-01 .. 2026-03-31; channel, status,
   is_test TINYINT(1), amount DECIMAL(10,2)), `strings` (the hostile text values of
   hostile_strings.json, utf8mb4_bin, inserted with bound parameters) and `probe`
-  (an empty table only cteforge_probe may write to);
-- user `cteforge_ro` with only SELECT on shop.* — the setup the README recommends (no
+  (an empty table only querystone_probe may write to);
+- user `querystone_ro` with only SELECT on shop.* — the setup the README recommends (no
   FILE, PROCESS, SUPER, CREATE TEMPORARY TABLES or any write privilege);
-- user `cteforge_probe` with SELECT on shop.* and INSERT on shop.probe, which only exists
+- user `querystone_probe` with SELECT on shop.* and INSERT on shop.probe, which only exists
   to show that the connector's READ ONLY transaction refuses a write a grant would allow.
 
 Synthetic data only. Passwords and values are passed as bound parameters.
@@ -36,7 +36,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 DATABASE = "shop"
-USERS = ("cteforge_ro", "cteforge_probe")
+USERS = ("querystone_ro", "querystone_probe")
 ORDERS = 5000
 
 SCHEMA = [
@@ -92,12 +92,12 @@ def hostile_values() -> list[str]:
 
 
 def main() -> int:
-    url = os.environ.get("CTEFORGE_TEST_MYSQL_URL")
-    password = os.environ.get("CTEFORGE_TEST_MYSQL_PASSWORD")
+    url = os.environ.get("QUERYSTONE_TEST_MYSQL_URL")
+    password = os.environ.get("QUERYSTONE_TEST_MYSQL_PASSWORD")
     if not url or not password:
         print(
-            "Set CTEFORGE_TEST_MYSQL_URL and CTEFORGE_TEST_MYSQL_PASSWORD (and the ADMIN_USER / "
-            "ADMIN_PASSWORD variables); see this file's docstring.",
+            "Set QUERYSTONE_TEST_MYSQL_URL and QUERYSTONE_TEST_MYSQL_PASSWORD (and the "
+            "ADMIN_USER / ADMIN_PASSWORD variables); see this file's docstring.",
             file=sys.stderr,
         )
         return 2
@@ -105,13 +105,15 @@ def main() -> int:
 
     parsed = urlparse(url)
     tls = (
-        {"ssl_disabled": True} if os.environ.get("CTEFORGE_TEST_MYSQL_SSL_DISABLED") == "1" else {}
+        {"ssl_disabled": True}
+        if os.environ.get("QUERYSTONE_TEST_MYSQL_SSL_DISABLED") == "1"
+        else {}
     )
     admin = pymysql.connect(
         host=parsed.hostname or "127.0.0.1",
         port=parsed.port or 3306,
-        user=os.environ.get("CTEFORGE_TEST_MYSQL_ADMIN_USER", "root"),
-        password=os.environ.get("CTEFORGE_TEST_MYSQL_ADMIN_PASSWORD", ""),
+        user=os.environ.get("QUERYSTONE_TEST_MYSQL_ADMIN_USER", "root"),
+        password=os.environ.get("QUERYSTONE_TEST_MYSQL_ADMIN_PASSWORD", ""),
         charset="utf8mb4",
         autocommit=True,
         **tls,
@@ -128,14 +130,14 @@ def main() -> int:
                 cur.execute(f"DROP USER IF EXISTS '{user}'@'%'")
                 cur.execute(f"CREATE USER '{user}'@'%%' IDENTIFIED BY %s", (password,))
                 cur.execute(f"GRANT SELECT ON {DATABASE}.* TO '{user}'@'%'")
-            cur.execute(f"GRANT INSERT ON {DATABASE}.probe TO 'cteforge_probe'@'%'")
+            cur.execute(f"GRANT INSERT ON {DATABASE}.probe TO 'querystone_probe'@'%'")
             counts = {}
             for table in ("customers", "orders", "strings"):
                 cur.execute(f"SELECT COUNT(*) FROM {DATABASE}.{table}")
                 counts[table] = cur.fetchone()[0]
     finally:
         admin.close()
-    print(f"MySQL ready: {counts}; read-only user cteforge_ro (SELECT on {DATABASE}.* only).")
+    print(f"MySQL ready: {counts}; read-only user querystone_ro (SELECT on {DATABASE}.* only).")
     return 0
 
 

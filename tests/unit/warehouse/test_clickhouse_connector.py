@@ -16,10 +16,10 @@ from types import ModuleType
 
 import pytest
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.warehouse.clickhouse import (
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.warehouse.clickhouse import (
     COLUMNS_SQL,
     CURRENT_DATABASE_COLUMNS_SQL,
     ClickHouseWarehouse,
@@ -28,7 +28,7 @@ from cteforge.warehouse.clickhouse import (
 
 SECRET = "ch-hunter2-very-secret"
 HOST = "ch-prod-1.internal.example.com"
-USER = "cteforge_ro"
+USER = "querystone_ro"
 
 
 class DatabaseError(Exception):
@@ -168,7 +168,7 @@ def test_connects_with_the_password_from_the_environment_and_safe_driver_options
         "query_limit": 0,
         "autogenerate_session_id": False,
         "show_clickhouse_errors": "scrub",
-        "client_name": "cteforge",
+        "client_name": "querystone",
     }
 
 

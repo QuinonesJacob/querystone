@@ -1,6 +1,6 @@
 import pytest
 
-from cteforge.domain.access import (
+from querystone.domain.access import (
     ADMIN_ONLY_TOOLS,
     ALL_TOOLS,
     BUILTIN_ROLES,
@@ -11,12 +11,12 @@ from cteforge.domain.access import (
     ToolGroup,
     ToolMode,
 )
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.issues import Issue, IssueCode, Severity
-from cteforge.domain.models import Definition, DefinitionState, TeamMode
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.trust import allowed, can_approve, can_auto_apply, can_verify, tools_of
-from cteforge.trust.approval import (
+from querystone.domain.dialects import Dialect
+from querystone.domain.issues import Issue, IssueCode, Severity
+from querystone.domain.models import Definition, DefinitionState, TeamMode
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.trust import allowed, can_approve, can_auto_apply, can_verify, tools_of
+from querystone.trust.approval import (
     can_edit_role,
     can_grant_role,
     can_manage_user,
@@ -102,7 +102,7 @@ def test_resolved_tools_replace_the_role_fallback():
     assert allowed(narrow, Tool.SEARCH)
     assert not allowed(narrow, Tool.MANAGE_USER)
     assert tools_of(narrow) == {Tool.SEARCH}
-    # A role cteforge does not ship and no resolved tools: nothing.
+    # A role Querystone does not ship and no resolved tools: nothing.
     assert tools_of(User(name="x", role="support_bot")) == frozenset()
     assert not allowed(User(name="x", role="support_bot"), Tool.SEARCH)
 
@@ -278,7 +278,7 @@ def token(mode=ToolMode.FOLLOW_ROLE, include=(), exclude=()) -> TokenInfo:
         id="t",
         user_name="u",
         name="n",
-        prefix="cfg_pat_abcd",
+        prefix="qs_pat_abcde",
         created_at=dt.datetime(2026, 1, 1, tzinfo=dt.UTC),
         created_by="u",
         tool_mode=mode,
@@ -476,7 +476,7 @@ def test_can_auto_apply(mode, target, checks, expected):
 
 
 def test_agent_added_join_never_auto_applies() -> None:
-    from cteforge.trust.approval import join_may_auto_apply
+    from querystone.trust.approval import join_may_auto_apply
 
     assert not join_may_auto_apply("add", ActorKind.AGENT)
     assert join_may_auto_apply("add", ActorKind.HUMAN)
@@ -484,7 +484,7 @@ def test_agent_added_join_never_auto_applies() -> None:
 
 
 def test_only_a_person_approving_confirms_a_join() -> None:
-    from cteforge.trust.approval import confirms_join
+    from querystone.trust.approval import confirms_join
 
     assert confirms_join(ActorKind.HUMAN, auto=False)
     assert not confirms_join(ActorKind.HUMAN, auto=True)  # auto-apply is no approval

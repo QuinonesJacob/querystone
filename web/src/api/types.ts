@@ -1,5 +1,5 @@
-// Types mirroring the HTTP API (src/cteforge/api/CLAUDE.md) and the response models in
-// src/cteforge/services/cards.py and src/cteforge/domain/*. Keep field names identical.
+// Types mirroring the HTTP API (src/querystone/api/CLAUDE.md) and the response models in
+// src/querystone/services/cards.py and src/querystone/domain/*. Keep field names identical.
 
 export type Severity = "error" | "warning" | "info";
 
@@ -89,7 +89,7 @@ export interface TokenCard {
   id: string;
   user_name: string;
   name: string;
-  /** First 12 characters ("cfg_pat_…"); "" for a token migrated from before ADR 0027. */
+  /** First 12 characters ("qs_pat_…"); "" for a token migrated from before ADR 0027. */
   prefix: string;
   created_at: string;
   created_by: string;
@@ -175,7 +175,7 @@ export interface Settings {
   mode: TeamMode;
   /** The admin's default connection (a profile name) as stored; null = not set. */
   default_connection?: string | null;
-  /** The profile used when none is named: the setting → CTEFORGE_DEFAULT_PROFILE → the only one. */
+  /** The profile used when none is named: the setting → QUERYSTONE_DEFAULT_PROFILE → the only one. */
   effective_default_connection?: string | null;
   /** e.g. `default_connection_missing`: the stored profile is no longer configured. */
   issues?: Issue[];

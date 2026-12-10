@@ -2,12 +2,12 @@
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.models import LiteralForm
-from cteforge.domain.variables import VariableType
-from cteforge.parsing.analyze import LiteralContext as C
-from cteforge.parsing.analyze import analyze
-from cteforge.parsing.types import compatible_variable_types, data_type
+from querystone.domain.dialects import Dialect
+from querystone.domain.models import LiteralForm
+from querystone.domain.variables import VariableType
+from querystone.parsing.analyze import LiteralContext as C
+from querystone.parsing.analyze import analyze
+from querystone.parsing.types import compatible_variable_types, data_type
 
 D = Dialect.DUCKDB
 SCHEMA = {

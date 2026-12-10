@@ -1,9 +1,9 @@
 import pytest
 from pydantic import ValidationError
 
-from cteforge.domain.codec import definition_from_yaml, definition_to_yaml
-from cteforge.domain.errors import CodecError
-from cteforge.domain.models import Definition
+from querystone.domain.codec import definition_from_yaml, definition_to_yaml
+from querystone.domain.errors import CodecError
+from querystone.domain.models import Definition
 
 
 def test_definition_yaml_roundtrip(sample_definition):
@@ -124,7 +124,7 @@ composition:
 
 
 def test_composed_definition_round_trips():
-    from cteforge.domain.models import DefinitionRef
+    from querystone.domain.models import DefinitionRef
 
     d = definition_from_yaml(COMPOSED)
     assert d.composed and d.composition is not None
@@ -187,8 +187,8 @@ RECIPE = {
 
 
 def test_recipe_becomes_a_composed_definition():
-    from cteforge.domain.codec import definition_from_recipe, is_recipe_data
-    from cteforge.domain.models import DefinitionState
+    from querystone.domain.codec import definition_from_recipe, is_recipe_data
+    from querystone.domain.models import DefinitionState
 
     assert is_recipe_data(RECIPE) and not is_recipe_data({"template": "x"})
     d = definition_from_recipe(RECIPE)

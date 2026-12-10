@@ -6,17 +6,17 @@ from typing import Any
 
 import pytest
 
-from cteforge.domain.codec import CodecError, definition_from_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.models import Definition, DefinitionState
-from cteforge.store import Store
+from querystone.domain.codec import CodecError, definition_from_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.models import Definition, DefinitionState
+from querystone.store import Store
 
 EXAMPLE = Path(__file__).resolve().parents[3] / "examples" / "definitions" / "realization_rate.yml"
 
 
 @pytest.fixture(params=["memory", "file"])
 def store(request: pytest.FixtureRequest, tmp_path: Path) -> Store:
-    url = "sqlite://" if request.param == "memory" else f"sqlite:///{tmp_path / 'cteforge.db'}"
+    url = "sqlite://" if request.param == "memory" else f"sqlite:///{tmp_path / 'querystone.db'}"
     s = Store(url)
     s.init_schema()
     return s
@@ -24,7 +24,7 @@ def store(request: pytest.FixtureRequest, tmp_path: Path) -> Store:
 
 @pytest.fixture
 def file_url(tmp_path: Path) -> str:
-    return f"sqlite:///{tmp_path / 'cteforge.db'}"
+    return f"sqlite:///{tmp_path / 'querystone.db'}"
 
 
 @pytest.fixture

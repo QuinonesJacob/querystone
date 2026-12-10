@@ -1,4 +1,4 @@
-# Warehouse connection profiles (ADR 0020). Point CTEFORGE_CONNECTIONS at a copy of this
+# Warehouse connection profiles (ADR 0020). Point QUERYSTONE_CONNECTIONS at a copy of this
 # file. Secrets are NEVER written here: name the environment variable that holds each one
 # in `secrets_env` (driver parameter -> env var name). Inline secret-looking options
 # (password, token, private_key, credentials, ...) are refused.
@@ -11,37 +11,37 @@ profiles:
     max_rows: 10000
 
   # analytics_pg:
-  #   dialect: postgres          # pip install 'cteforge[postgres]'
-  #   options: {host: db.internal, port: 5432, dbname: analytics, user: cteforge_ro}
+  #   dialect: postgres          # pip install 'querystone[postgres]'
+  #   options: {host: db.internal, port: 5432, dbname: analytics, user: querystone_ro}
   #   secrets_env: {password: PG_PASSWORD}
   #
   # redshift_prod:
-  #   dialect: redshift          # pip install 'cteforge[redshift]'; its own dialect (ADR 0022)
-  #   options: {host: wh.abc123.us-east-1.redshift.amazonaws.com, port: 5439, database: analytics, user: cteforge_ro}
+  #   dialect: redshift          # pip install 'querystone[redshift]'; its own dialect (ADR 0022)
+  #   options: {host: wh.abc123.us-east-1.redshift.amazonaws.com, port: 5439, database: analytics, user: querystone_ro}
   #   secrets_env: {password: REDSHIFT_PASSWORD}   # password auth only for now
   #
   # traces_ch:
-  #   dialect: clickhouse        # pip install 'cteforge[clickhouse]'; ADR 0025
-  #   options: {host: ch.internal, port: 8443, secure: true, database: agent_traces, user: cteforge_ro}
+  #   dialect: clickhouse        # pip install 'querystone[clickhouse]'; ADR 0025
+  #   options: {host: ch.internal, port: 8443, secure: true, database: agent_traces, user: querystone_ro}
   #   secrets_env: {password: CH_PASSWORD}   # user with a readonly=2 settings profile (README)
   #
   # shop_mysql:
-  #   dialect: mysql             # pip install 'cteforge[mysql]'; MySQL 8 (ADR 0028)
-  #   options: {host: mysql.internal, port: 3306, database: shop, user: cteforge_ro}
+  #   dialect: mysql             # pip install 'querystone[mysql]'; MySQL 8 (ADR 0028)
+  #   options: {host: mysql.internal, port: 3306, database: shop, user: querystone_ro}
   #   secrets_env: {password: MYSQL_PASSWORD}  # user with SELECT only, no FILE privilege (README)
   #
   # snowflake_prod:
-  #   dialect: snowflake         # pip install 'cteforge[snowflake]'
-  #   options: {account: myorg-myacct, user: CTEFORGE_RO, warehouse: ANALYTICS_WH, database: ANALYTICS, role: READ_ONLY}
+  #   dialect: snowflake         # pip install 'querystone[snowflake]'
+  #   options: {account: myorg-myacct, user: QUERYSTONE_RO, warehouse: ANALYTICS_WH, database: ANALYTICS, role: READ_ONLY}
   #   secrets_env: {password: SNOWFLAKE_PASSWORD}
   #
   # bigquery_prod:
-  #   dialect: bigquery          # pip install 'cteforge[bigquery]'
+  #   dialect: bigquery          # pip install 'querystone[bigquery]'
   #   options: {project: my-project, location: US}
   #   secrets_env: {credentials_json: BQ_SERVICE_ACCOUNT_JSON}
   #   maximum_bytes_billed: 1000000000
   #
   # databricks_prod:
-  #   dialect: databricks        # pip install 'cteforge[databricks]'
+  #   dialect: databricks        # pip install 'querystone[databricks]'
   #   options: {server_hostname: dbc-123.cloud.databricks.com, http_path: /sql/1.0/warehouses/abc}
   #   secrets_env: {access_token: DATABRICKS_TOKEN}

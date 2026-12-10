@@ -1,7 +1,7 @@
 """compared_type for columns computed in a CTE (aggregates, arithmetic)."""
 
-from cteforge.domain.dialects import Dialect
-from cteforge.parsing.analyze import analyze
+from querystone.domain.dialects import Dialect
+from querystone.parsing.analyze import analyze
 
 SCHEMA = {"deals": {"amount": "DECIMAL(12,2)", "region": "VARCHAR", "n": "INTEGER"}}
 SQL = """

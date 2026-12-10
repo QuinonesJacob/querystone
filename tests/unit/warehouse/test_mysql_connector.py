@@ -17,10 +17,10 @@ from types import ModuleType
 
 import pytest
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.warehouse.mysql import (
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.warehouse.mysql import (
     COLUMNS_SQL,
     CURRENT_DATABASE_COLUMNS_SQL,
     SESSION_MODE_SQL,
@@ -32,7 +32,7 @@ from cteforge.warehouse.mysql import (
 
 SECRET = "my-hunter2-very-secret"
 HOST = "mysql-prod-1.internal.example.com"
-USER = "cteforge_ro"
+USER = "querystone_ro"
 DEFAULT_MODE = (
     "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,"
     "ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
@@ -341,21 +341,21 @@ def test_missing_env_var_names_the_var_only(my, monkeypatch):
 
 def test_missing_driver_gives_install_hint(monkeypatch):
     monkeypatch.setitem(sys.modules, "pymysql", None)
-    with pytest.raises(WarehouseError, match=r"cteforge\[mysql\]"):
+    with pytest.raises(WarehouseError, match=r"querystone\[mysql\]"):
         MySQLWarehouse(my_profile())
 
 
 def test_access_denied_is_scrubbed(my):
     # What MySQL sends for a wrong password: the account names the client host.
     my.connect_error = OperationalError(
-        1045, "Access denied for user 'cteforge_ro'@'10.20.30.40' (using password: YES)"
+        1045, "Access denied for user 'querystone_ro'@'10.20.30.40' (using password: YES)"
     )
     with pytest.raises(WarehouseError) as err:
         MySQLWarehouse(my_profile())
     message = str(err.value)
     # The account is removed; base.scrub also redacts "password: ..." pairs.
     assert message.startswith("Could not connect to MySQL: Access denied for user *** (")
-    for leaked in ("cteforge_ro", "10.20.30.40", "1045"):
+    for leaked in ("querystone_ro", "10.20.30.40", "1045"):
         assert leaked not in message
     assert err.value.__cause__ is None and err.value.__suppress_context__
 
@@ -632,8 +632,8 @@ def test_error_message_keeps_the_server_text_only():
 
 
 def test_connections_yml_mysql_profile_opens_this_connector(my):
-    from cteforge.files.connections import profiles_from_yaml
-    from cteforge.services.connections import open_profile
+    from querystone.files.connections import profiles_from_yaml
+    from querystone.services.connections import open_profile
 
     (profile,) = profiles_from_yaml(
         "profiles:\n  wh:\n    dialect: mysql\n"

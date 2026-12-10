@@ -7,15 +7,15 @@ from collections.abc import Callable
 
 import pytest
 
-from cteforge.domain.codec import definition_to_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import StoreError
-from cteforge.domain.issues import Issue, IssueCode, Severity
-from cteforge.domain.models import Composition, Definition, DefinitionRef
-from cteforge.domain.proposals import Proposal, ProposalKind, ProposalStatus
-from cteforge.domain.search import SearchVector
-from cteforge.domain.users import ActorKind
-from cteforge.store import Store
+from querystone.domain.codec import definition_to_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import StoreError
+from querystone.domain.issues import Issue, IssueCode, Severity
+from querystone.domain.models import Composition, Definition, DefinitionRef
+from querystone.domain.proposals import Proposal, ProposalKind, ProposalStatus
+from querystone.domain.search import SearchVector
+from querystone.domain.users import ActorKind
+from querystone.store import Store
 
 WHEN = dt.datetime(2026, 11, 16, 9, 30, tzinfo=dt.UTC)
 

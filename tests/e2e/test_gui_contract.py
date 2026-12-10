@@ -20,12 +20,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from cteforge.api.app import create_app
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.users import ActorKind, UserRole
-from cteforge.services import admin
-from cteforge.services.context import AppConfig, open_context
+from querystone.api.app import create_app
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.users import ActorKind, UserRole
+from querystone.services import admin
+from querystone.services.context import AppConfig, open_context
 
 # ── Field sets from web/src/api/types.ts (required + optional fields the API always sends) ──
 USER = {"name", "role", "kind", "created_at"}
@@ -991,7 +991,7 @@ def test_review_queue_four_eyes_verify_and_audit(gui: Gui, example) -> None:
     # ADR 0029 Log: the call name is kind + extra.op; a row shows the token's prefix (never
     # the token) and the actors' profiles (email only for callers who may list users).
     assert all(isinstance(e["extra"].get("op"), str) for e in events)
-    assert all(e["extra"]["token_prefix"].startswith("cfg_pat_") for e in events)
+    assert all(e["extra"]["token_prefix"].startswith("qs_pat_") for e in events)
     assert all(len(e["extra"]["token_prefix"]) == 12 for e in events)
     actors = {name: fields(a, AUDIT_ACTOR, "AuditActor") for name, a in page["actors"].items()}
     assert {e["actor"] for e in events} <= set(actors)
@@ -1020,7 +1020,7 @@ def test_settings_users_and_tokens(gui: Gui) -> None:
         status=201,
     )
     fields(created["user"], USER, "User")
-    assert created["user"]["kind"] == "agent" and created["token"].startswith("cfg_pat_")
+    assert created["user"]["kind"] == "agent" and created["token"].startswith("qs_pat_")
     # The new token works for the GUI's sign-in check (GET /me with that token).
     gui.tokens["claude-agent"] = created["token"]
     assert gui.call("GET", "/me", "claude-agent")["name"] == "claude-agent"

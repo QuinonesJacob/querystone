@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.errors import EmbeddingError
-from cteforge.embedding import fastembed_model as fm
-from cteforge.embedding.base import Embedder, ModelStatus
-from cteforge.embedding.fastembed_model import FastEmbedEmbedder
+from querystone.domain.errors import EmbeddingError
+from querystone.embedding import fastembed_model as fm
+from querystone.embedding.base import Embedder, ModelStatus
+from querystone.embedding.fastembed_model import FastEmbedEmbedder
 
 
 class FakeTextEmbedding:

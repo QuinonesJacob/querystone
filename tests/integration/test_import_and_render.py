@@ -1,8 +1,8 @@
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.models import DefinitionState
-from cteforge.files.definitions import load_definition, save_definition
-from cteforge.services.import_query import import_query
-from cteforge.services.render_definition import render_definition
+from querystone.domain.dialects import Dialect
+from querystone.domain.models import DefinitionState
+from querystone.files.definitions import load_definition, save_definition
+from querystone.services.import_query import import_query
+from querystone.services.render_definition import render_definition
 
 D = Dialect.DUCKDB
 

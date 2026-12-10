@@ -3,7 +3,7 @@ and that the nav-badge count is not audited."""
 
 from __future__ import annotations
 
-from cteforge.domain.audit import AuditKind
+from querystone.domain.audit import AuditKind
 
 
 def _ok(response):

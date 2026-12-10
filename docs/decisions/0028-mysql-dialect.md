@@ -15,7 +15,7 @@ change a statement's own `max_execution_time`.
 
 ## Decision
 - `Dialect.MYSQL` (sqlglot `mysql`, pinned 30.31.0): parsing, type mapping, literal rendering,
-  grains, golden tests; a `mysql` connector (`warehouse/mysql.py`, extra `cteforge[mysql]`,
+  grains, golden tests; a `mysql` connector (`warehouse/mysql.py`, extra `querystone[mysql]`,
   PyMySQL). MySQL 8 is the target; **MariaDB is untested** (best effort, not supported: it has
   `max_statement_time`, not `max_execution_time`, so the connector's timeout fails there).
 - **Types** (`information_schema.columns.column_type`): TINYINT(1) (what BOOL / BOOLEAN are
@@ -35,7 +35,7 @@ change a statement's own `max_execution_time`.
   multi-byte character can hide a `'` or `\` byte (the GBK / SJIS escaping attack).
   Placeholders in stored templates are `:name`. A `TIMESTAMP '...'` literal is written back
   as a literal (sqlglot would write the function `TIMESTAMP('...')`, a different tree).
-- **sql_mode.** cteforge reads and writes MySQL as sqlglot does under the default sql_mode
+- **sql_mode.** Querystone reads and writes MySQL as sqlglot does under the default sql_mode
   (`\` escapes, `"..."` is a string, `||` is OR). The connector refuses a session whose
   sql_mode has NO_BACKSLASH_ESCAPES, ANSI_QUOTES or PIPES_AS_CONCAT (also via ANSI): rendered
   values would change and trusted SQL would mean something else.
@@ -123,9 +123,9 @@ read_default_group, unix_socket, charset, ssl, client certificates. The only sec
   function and WEEKDAY / MAKEDATE as written (not functions in most targets): labeled
   `transpiled`, lower trust (ADR 0013).
 - Definitions written against a server with NO_BACKSLASH_ESCAPES / ANSI_QUOTES /
-  PIPES_AS_CONCAT cannot be connected until the cteforge user's sql_mode is the default.
+  PIPES_AS_CONCAT cannot be connected until the Querystone user's sql_mode is the default.
 - The connector is unit-tested against a fake driver; `tests/integration/test_mysql_live.py`
-  runs against a real server only when `CTEFORGE_TEST_MYSQL_URL` is set
+  runs against a real server only when `QUERYSTONE_TEST_MYSQL_URL` is set
   (`tests/fixtures/mysql/live_setup.py` prepares it). **Not yet run against a real MySQL**:
   everything that needs a server (READ ONLY refusals, the multi-statement refusal,
   max_execution_time inside a READ ONLY transaction, error texts, the transpiled week start,

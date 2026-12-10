@@ -8,7 +8,7 @@ Status: accepted · 2026-11-16
   (`google-cloud-bigquery`), Databricks (`databricks-sql-connector`), ClickHouse
   (`clickhouse-connect`, HTTP; ADR 0025), MySQL (`PyMySQL`, MIT; ADR 0028). All
   Apache-2.0/BSD/MIT-style. Non-DuckDB drivers are optional
-  extras (`cteforge[postgres]`, …), imported lazily; a missing driver raises WarehouseError
+  extras (`querystone[postgres]`, …), imported lazily; a missing driver raises WarehouseError
   with the install command.
 - Connections are named profiles (`connections.yml` or env), each with a dialect and
   options. Secrets are **referenced by environment-variable name** (`password_env:

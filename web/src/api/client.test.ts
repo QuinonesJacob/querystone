@@ -51,8 +51,8 @@ describe("auth header", () => {
 
   it("keeps the token in sessionStorage only", () => {
     setToken("abc");
-    expect(sessionStorage.getItem("cteforge.token")).toBe("abc");
-    expect(localStorage.getItem("cteforge.token")).toBeNull();
+    expect(sessionStorage.getItem("querystone.token")).toBe("abc");
+    expect(localStorage.getItem("querystone.token")).toBeNull();
     expect(getToken()).toBe("abc");
   });
 });
@@ -165,9 +165,9 @@ describe("response normalizers", () => {
   });
 
   it("tokens go to /me/tokens or /users/{name}/tokens", async () => {
-    const fetchFn = mockFetch(201, { token: "cfg_pat_x", info: { id: "t1" } });
+    const fetchFn = mockFetch(201, { token: "qs_pat_x", info: { id: "t1" } });
     const body = { name: "ci", tool_mode: "only" as const, include: ["search" as const], exclude: [] };
-    expect((await createToken(body)).token).toBe("cfg_pat_x");
+    expect((await createToken(body)).token).toBe("qs_pat_x");
     expect(String(fetchFn.mock.calls[0]?.[0])).toBe("/api/v1/me/tokens");
     await createToken(body, "bob smith");
     expect(String(fetchFn.mock.calls[1]?.[0])).toBe("/api/v1/users/bob%20smith/tokens");

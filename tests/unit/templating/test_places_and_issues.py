@@ -2,15 +2,15 @@
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import AnnotationError
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import Annotation, Definition, LiteralForm
-from cteforge.domain.variables import RangeShape, Role, VariableType
-from cteforge.parsing.analyze import analyze
-from cteforge.templating.render import render
-from cteforge.templating.roundtrip import roundtrip_check
-from cteforge.templating.template import apply_annotations
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import AnnotationError
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import Annotation, Definition, LiteralForm
+from querystone.domain.variables import RangeShape, Role, VariableType
+from querystone.parsing.analyze import analyze
+from querystone.templating.render import render
+from querystone.templating.roundtrip import roundtrip_check
+from querystone.templating.template import apply_annotations
 
 D = Dialect.DUCKDB
 SCHEMA = {

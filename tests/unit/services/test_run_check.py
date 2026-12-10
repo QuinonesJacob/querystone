@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.audit import AuditKind, AuditOutcome
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import NotFoundError, SqlParseError
-from cteforge.domain.issues import IssueCode
-from cteforge.domain.models import JoinEdge, JoinKey, TeamMode, TrustLabel
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services.context import AppConfig, AppContext, open_context, set_team_mode
-from cteforge.services.run import check_and_run
+from querystone.domain.audit import AuditKind, AuditOutcome
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import NotFoundError, SqlParseError
+from querystone.domain.issues import IssueCode
+from querystone.domain.models import JoinEdge, JoinKey, TeamMode, TrustLabel
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services.context import AppConfig, AppContext, open_context, set_team_mode
+from querystone.services.run import check_and_run
 
 AGENT = User(name="claude-agent", role=UserRole.VIEWER, kind=ActorKind.AGENT)
 JOIN_SQL = (
@@ -64,7 +64,7 @@ def test_simple_select_runs_tagged_exploratory(ctx: AppContext) -> None:
     assert out.columns == ["region", "n"]
     assert [r[0] for r in out.rows] == ["APAC", "EMEA", "LATAM", "NA"]
     assert sum(r[1] for r in out.rows) == 200
-    assert out.sql.startswith(f"/* cteforge: exploratory compile_id={out.compile_id} */\n")
+    assert out.sql.startswith(f"/* querystone: exploratory compile_id={out.compile_id} */\n")
     assert out.definitions == []
 
 
@@ -254,7 +254,7 @@ def test_warehouse_failure_is_not_usable(ctx: AppContext) -> None:
 
 
 def test_wide_results_are_capped_by_size(ctx: AppContext, monkeypatch) -> None:
-    from cteforge.services import run as run_module
+    from querystone.services import run as run_module
 
     monkeypatch.setattr(run_module, "MAX_RESULT_BYTES", 5_000)
     out = check_and_run(
@@ -271,7 +271,7 @@ def test_wide_results_are_capped_by_size(ctx: AppContext, monkeypatch) -> None:
 def _propose_realization_rate(ctx: AppContext) -> str:
     import yaml
 
-    from cteforge.services.propose import propose_definition
+    from querystone.services.propose import propose_definition
 
     examples = Path(__file__).resolve().parents[3] / "examples"
     sql = (examples / "queries" / "realization_rate.sql").read_text()

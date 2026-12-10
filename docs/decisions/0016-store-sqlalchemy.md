@@ -7,7 +7,7 @@ Server-first (ADR 0003) needs persistent definitions, versions, proposals, users
 
 ## Decision
 - SQLAlchemy 2.x (sync, Core tables) behind a `Store` class in `store/`. One database URL:
-  `sqlite:///cteforge.db` by default, `postgresql+psycopg://…` on a server.
+  `sqlite:///querystone.db` by default, `postgresql+psycopg://…` on a server.
 - Definition versions are stored as the codec's YAML text (domain/codec.py) plus indexed
   columns (id, version, state, title, keywords). The codec stays the single format.
 - Schema created with `metadata.create_all` plus a `schema_meta` version row; Alembic

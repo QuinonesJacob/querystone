@@ -4,7 +4,7 @@ import { formatDate, plural } from "../lib/format";
 import { partUse } from "../lib/rename";
 
 /**
- * What inside cteforge uses a definition's ID (ADR 0024), grouped by kind in collapsible
+ * What inside Querystone uses a definition's ID (ADR 0024), grouped by kind in collapsible
  * lists with links: composed definitions using it (ADR 0026), pending proposals, former IDs. Used before a rename and on a
  * rename proposal (references as the proposer saw them).
  */
@@ -12,7 +12,7 @@ export function ReferencesList({ refs }: { refs: DefinitionReferences }) {
   const { proposals, former_ids: formers } = refs;
   const usedBy = refs.used_by ?? [];
   if (usedBy.length === 0 && proposals.length === 0 && formers.length === 0) {
-    return <p className="muted small">Nothing inside cteforge uses this ID.</p>;
+    return <p className="muted small">Nothing inside Querystone uses this ID.</p>;
   }
   return (
     <div aria-label="References">

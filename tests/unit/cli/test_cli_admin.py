@@ -26,16 +26,16 @@ def test_db_init_creates_the_database_and_is_idempotent(cli: Invoke):
 
 
 def test_db_init_bad_auth_setting_exits_1(cli: Invoke):
-    result = cli("db", "init", CTEFORGE_AUTH="maybe")
+    result = cli("db", "init", QUERYSTONE_AUTH="maybe")
     assert result.exit_code == 1
-    assert "CTEFORGE_AUTH" in result.output
+    assert "QUERYSTONE_AUTH" in result.output
 
 
 def test_bootstrap_then_manage_users(cli: Invoke):
     boot = cli("user", "add", "admin", "--bootstrap")
     assert boot.exit_code == 0, boot.output
     assert "created human user 'admin' with role admin" in boot.output
-    assert _token(boot.output).startswith("cfg_pat_")
+    assert _token(boot.output).startswith("qs_pat_")
 
     again = cli("user", "add", "other", "--bootstrap")
     assert again.exit_code == 1
@@ -91,7 +91,7 @@ def test_non_admin_is_refused(cli: Invoke):
     assert refused.exit_code == 1 and "may not" in refused.output
     assert cli("settings", "mode", "strict", user="vic").exit_code == 1
     own = cli("token", "create", "mine", user="vic")  # Anyone may generate their own.
-    assert own.exit_code == 0 and _token(own.output).startswith("cfg_pat_")
+    assert own.exit_code == 0 and _token(own.output).startswith("qs_pat_")
     other = cli("token", "create", "x", "--user", "admin", user="vic")
     assert other.exit_code == 1 and "may not" in other.output
     assert cli("role", "list", user="vic").exit_code == 1
@@ -118,7 +118,7 @@ def test_settings_connection_set_show_and_clear(fresh_demo: Invoke):
     shown = cli("settings", "connection")
     assert shown.exit_code == 0, shown.output
     assert "default connection: (not set)" in shown.output
-    assert "effective default connection: demo" in shown.output  # CTEFORGE_DEFAULT_PROFILE
+    assert "effective default connection: demo" in shown.output  # QUERYSTONE_DEFAULT_PROFILE
     set_ = cli("settings", "connection", "demo")
     assert set_.exit_code == 0 and "default connection: demo" in set_.output
     as_json = json.loads(cli("settings", "show", "--json").stdout)

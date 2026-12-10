@@ -2,10 +2,10 @@ import sys
 
 import pytest
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.warehouse.base import (
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.warehouse.base import (
     Sensitive,
     columns_query,
     connect_kwargs,
@@ -155,5 +155,5 @@ def test_resolve_secrets_refuses_plaintext_secret_option(monkeypatch):
 
 def test_load_driver_missing_names_extra(monkeypatch):
     monkeypatch.setitem(sys.modules, "fake_missing_driver", None)
-    with pytest.raises(WarehouseError, match=r"cteforge\[thing\]"):
+    with pytest.raises(WarehouseError, match=r"querystone\[thing\]"):
         load_driver("fake_missing_driver", "thing")

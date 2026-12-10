@@ -5,11 +5,11 @@ stop SELECT ... INTO OUTFILE or LOAD_FILE()."""
 
 import pytest
 
-from cteforge.compose.checks import ensure_query
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import PolicyError, RenderError, SqlParseError
-from cteforge.parsing.analyze import parse
-from cteforge.services._apply import ensure_read_only
+from querystone.compose.checks import ensure_query
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import PolicyError, RenderError, SqlParseError
+from querystone.parsing.analyze import parse
+from querystone.services._apply import ensure_read_only
 
 MY = Dialect.MYSQL
 
@@ -35,8 +35,8 @@ def test_select_into_and_row_locks_are_refused(sql):
         "LOAD_FILE('/etc/passwd')",
         "SLEEP(100)",
         "BENCHMARK(100000000, MD5('x'))",
-        "GET_LOCK('cteforge', 10)",
-        "RELEASE_LOCK('cteforge')",
+        "GET_LOCK('querystone', 10)",
+        "RELEASE_LOCK('querystone')",
         "RELEASE_ALL_LOCKS()",
         "MASTER_POS_WAIT('log', 4)",
         "SOURCE_POS_WAIT('log', 4)",

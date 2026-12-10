@@ -1,6 +1,6 @@
 # Same trusted query as realization_rate.annotations.yml, plus a `grain` variable (M1.5):
 # the month truncation in deals_in_region (grain ID deals_in_region.G1) can be changed to
-# day | week | month | quarter | year. Grain IDs come from: cteforge parse (QueryAnalysis.grains).
+# day | week | month | quarter | year. Grain IDs come from: querystone parse (QueryAnalysis.grains).
 id: realization_rate_by_grain
 title: Realization Rate (by period grain, by region)
 meaning: Share of booked revenue on won deals that has been collected as paid invoices.

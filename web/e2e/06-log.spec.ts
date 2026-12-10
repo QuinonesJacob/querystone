@@ -40,7 +40,7 @@ test("the Log lists real call names with trust and outcome; filters narrow it; a
   await rows.first().getByRole("button", { name: "compile_and_run" }).click();
   const detail = table.locator("tr.row-detail");
   await expect(detail).toContainText("Question");
-  await expect(detail).toContainText(/cfg_pat_\w+…/);
+  await expect(detail).toContainText(/qs_pat_\w+…/);
   await expect(detail).not.toContainText(tokens.agent);
   await expect(detail).toContainText("Connection");
   await expect(detail.getByRole("button", { name: "Copy compile ID" })).toBeVisible();

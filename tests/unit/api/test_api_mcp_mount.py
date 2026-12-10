@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from cteforge.api.app import create_app
-from cteforge.domain.audit import AuditKind
+from querystone.api.app import create_app
+from querystone.domain.audit import AuditKind
 
 BASE_URL = "http://127.0.0.1:8765"
 MCP_HEADERS = {"Accept": "application/json, text/event-stream"}
@@ -49,7 +49,7 @@ def test_mcp_requires_token(api, check_error) -> None:
 
 def test_mcp_initialize_and_list_tools(api) -> None:
     init = _result(_rpc(api.client, api.tokens["bot"], "initialize", INIT))
-    assert init["serverInfo"]["name"] == "cteforge"
+    assert init["serverInfo"]["name"] == "querystone"
     tools = _result(_rpc(api.client, api.tokens["bot"], "tools/list", {}, id=2))
     names = {t["name"] for t in tools["tools"]}
     assert {"search", "compile_and_run", "propose_definition"} <= names
@@ -117,7 +117,7 @@ def test_app_starts_without_mcp_module(ctx, monkeypatch: pytest.MonkeyPatch, che
     real_import = builtins.__import__
 
     def no_mcp(name, *args, **kwargs):
-        if name == "cteforge.mcp.server":
+        if name == "querystone.mcp.server":
             raise ImportError("not built yet")
         return real_import(name, *args, **kwargs)
 
@@ -130,9 +130,9 @@ def test_app_starts_without_mcp_module(ctx, monkeypatch: pytest.MonkeyPatch, che
 def test_mcp_off_loopback_accepts_real_host_names(api) -> None:
     """Bound beyond loopback (auth required), the SDK's localhost-only Host check is off."""
     app = create_app(api.ctx, host="0.0.0.0")
-    with TestClient(app, base_url="http://cteforge.internal:8765") as client:
+    with TestClient(app, base_url="http://querystone.internal:8765") as client:
         init = _result(_rpc(client, api.tokens["bot"], "initialize", INIT))
-        assert init["serverInfo"]["name"] == "cteforge"
+        assert init["serverInfo"]["name"] == "querystone"
         assert _rpc(client, None, "initialize", INIT).status_code == 401
 
 

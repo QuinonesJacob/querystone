@@ -11,24 +11,24 @@ from typing import Any
 import pytest
 import yaml
 
-from cteforge.domain.audit import AuditKind, AuditOutcome
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import (
+from querystone.domain.audit import AuditKind, AuditOutcome
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import (
     AnnotationError,
     NotFoundError,
     PermissionDeniedError,
     PolicyError,
     StaleVersionError,
 )
-from cteforge.domain.issues import IssueCode
-from cteforge.domain.models import Composition, Definition, DefinitionState, TeamMode
-from cteforge.domain.proposals import ProposalKind, ProposalStatus
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services import review
-from cteforge.services.context import AppConfig, AppContext, open_context, set_team_mode
-from cteforge.services.propose import propose_definition, revise_definition
-from cteforge.services.run import compile_and_run
+from querystone.domain.issues import IssueCode
+from querystone.domain.models import Composition, Definition, DefinitionState, TeamMode
+from querystone.domain.proposals import ProposalKind, ProposalStatus
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services import review
+from querystone.services.context import AppConfig, AppContext, open_context, set_team_mode
+from querystone.services.propose import propose_definition, revise_definition
+from querystone.services.run import compile_and_run
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 FIXED = dt.datetime(2026, 11, 16, 9, 30, tzinfo=dt.UTC)
@@ -536,7 +536,7 @@ def test_concurrent_approve_and_reject_only_one_wins(
     import threading
     import time
 
-    from cteforge.services.propose_other import propose_join
+    from querystone.services.propose_other import propose_join
 
     profile = WarehouseProfile(
         name="demo", dialect=Dialect.DUCKDB, options={"path": str(warehouse_copy)}
@@ -673,7 +673,7 @@ def test_verify_definition_author_is_per_version(ctx: AppContext) -> None:
 
 
 def test_apply_proposal_refuses_verify_on_incomplete_checks() -> None:
-    from cteforge.services import _apply
+    from querystone.services import _apply
 
     with _open(None) as c:
         pending = _propose(c)
@@ -686,8 +686,8 @@ def test_apply_proposal_refuses_verify_on_incomplete_checks() -> None:
 
 
 def test_apply_proposal_refuses_verify_on_errors_and_drafts(ctx: AppContext) -> None:
-    from cteforge.domain.issues import Issue, Severity
-    from cteforge.services import _apply
+    from querystone.domain.issues import Issue, Severity
+    from querystone.services import _apply
 
     _strict(ctx)
     clean = ctx.store.get_proposal(_propose(ctx).proposal.id)
@@ -716,7 +716,7 @@ def test_two_processes_cannot_both_decide(
 ) -> None:
     """Two contexts on one database stand in for two server processes: the in-process
     lock does not help, the store's compare-and-swap does."""
-    from cteforge.services import _apply
+    from querystone.services import _apply
 
     profile = WarehouseProfile(
         name="demo", dialect=Dialect.DUCKDB, options={"path": str(warehouse_copy)}
@@ -742,7 +742,7 @@ def test_two_processes_cannot_both_decide(
 
 
 def test_failed_write_releases_the_claim(ctx: AppContext, monkeypatch: pytest.MonkeyPatch) -> None:
-    from cteforge.domain.errors import StoreError
+    from querystone.domain.errors import StoreError
 
     _strict(ctx)
     pid = _propose(ctx).proposal.id
@@ -814,7 +814,7 @@ def test_strict_mode_proposal_checks_do_not_echo_runtime_error_text(ctx: AppCont
     """Strict mode refuses exploratory SQL; a proposal's check run must not become a way to
     read table contents through a failing cast's error message (stored on the proposal,
     readable by any viewer)."""
-    from cteforge.services.run import check_and_run
+    from querystone.services.run import check_and_run
 
     _strict(ctx)
     refused = check_and_run(ctx, BOT, "SELECT name FROM accounts")
@@ -866,7 +866,7 @@ def _no_checks(*args: Any, **kwargs: Any) -> Any:
 def test_propose_refuses_non_read_only_sql_before_checks(
     ctx: AppContext, monkeypatch: pytest.MonkeyPatch, sql: str
 ) -> None:
-    from cteforge.services import _apply
+    from querystone.services import _apply
 
     monkeypatch.setattr(_apply, "import_query", _no_checks)
     with pytest.raises(PolicyError) as info:
@@ -899,7 +899,7 @@ AGENT_ADMIN = User(name="botadmin", role=UserRole.ADMIN, kind=ActorKind.AGENT)
 def test_agent_admin_approves_verifies_and_changes_verified_work_of_others(
     ctx: AppContext,
 ) -> None:
-    from cteforge.services.describe import get_definition
+    from querystone.services.describe import get_definition
 
     ctx.store.add_user(AGENT_ADMIN)
     _strict(ctx)
@@ -922,7 +922,7 @@ def test_agent_admin_approves_verifies_and_changes_verified_work_of_others(
 
 
 def test_a_human_verifier_kind_is_shown(ctx: AppContext) -> None:
-    from cteforge.services.describe import get_definition
+    from querystone.services.describe import get_definition
 
     ctx.store.add_user(APPROVER)
     _propose(ctx)
@@ -932,7 +932,7 @@ def test_a_human_verifier_kind_is_shown(ctx: AppContext) -> None:
 
 
 def test_custom_role_without_review_all_approves_only_what_it_owns(ctx: AppContext) -> None:
-    from cteforge.domain.access import Tool
+    from querystone.domain.access import Tool
 
     tools = frozenset({Tool.REVIEW_PROPOSAL, Tool.PROPOSE_JOIN})
     owner = User(name="alice", role="triage", tools=tools, review_all=False)

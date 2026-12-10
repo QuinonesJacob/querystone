@@ -1,6 +1,6 @@
 // Real-browser end-to-end tests of the GUI (web/CLAUDE.md "e2e"). Uses the installed
 // Google Chrome (channel "chrome"); Playwright's own browsers are never downloaded.
-// globalSetup builds the GUI, runs `cteforge demo` and starts `cteforge serve`.
+// globalSetup builds the GUI, runs `querystone demo` and starts `querystone serve`.
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({

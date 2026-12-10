@@ -3,8 +3,8 @@ table their key columns pass through from (join-map mining, DESIGN §3)."""
 
 from pathlib import Path
 
-from cteforge.domain.dialects import Dialect
-from cteforge.parsing.analyze import analyze
+from querystone.domain.dialects import Dialect
+from querystone.parsing.analyze import analyze
 
 D = Dialect.DUCKDB
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"

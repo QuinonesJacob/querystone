@@ -1,5 +1,5 @@
 [project]
-name = "cteforge"
+name = "querystone"
 version = "0.0.1"
 description = "Turn a team's trusted SQL into a library AI agents can search, reuse, and change safely."
 readme = "README.md"
@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.scripts]
-cteforge = "cteforge.cli.main:app"
+querystone = "querystone.cli.main:app"
 
 [project.optional-dependencies]
 postgres = [
@@ -57,7 +57,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/cteforge"]
+packages = ["src/querystone"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -72,68 +72,68 @@ select = ["E", "F", "I", "B", "UP"]
 
 # Layering — see CLAUDE.md "Architecture" and DESIGN §. Run: uv run lint-imports
 [tool.importlinter]
-root_package = "cteforge"
+root_package = "querystone"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Pure core is layered"
 type = "layers"
 layers = [
-    "cteforge.services",
-    "cteforge.compose | cteforge.trust",
-    "cteforge.templating",
-    "cteforge.parsing",
-    "cteforge.domain",
+    "querystone.services",
+    "querystone.compose | querystone.trust",
+    "querystone.templating",
+    "querystone.parsing",
+    "querystone.domain",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Core never imports adapters, services or entry points"
 type = "forbidden"
 source_modules = [
-    "cteforge.domain", "cteforge.parsing", "cteforge.templating",
-    "cteforge.compose", "cteforge.trust",
+    "querystone.domain", "querystone.parsing", "querystone.templating",
+    "querystone.compose", "querystone.trust",
 ]
 forbidden_modules = [
-    "cteforge.warehouse", "cteforge.files", "cteforge.store", "cteforge.audit",
-    "cteforge.embedding",
-    "cteforge.services", "cteforge.cli", "cteforge.mcp", "cteforge.api",
+    "querystone.warehouse", "querystone.files", "querystone.store", "querystone.audit",
+    "querystone.embedding",
+    "querystone.services", "querystone.cli", "querystone.mcp", "querystone.api",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Adapters are independent of each other"
 type = "independence"
 modules = [
-    "cteforge.warehouse", "cteforge.files", "cteforge.store", "cteforge.audit",
-    "cteforge.embedding",
+    "querystone.warehouse", "querystone.files", "querystone.store", "querystone.audit",
+    "querystone.embedding",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Adapters import only domain"
 type = "forbidden"
 source_modules = [
-    "cteforge.warehouse", "cteforge.files", "cteforge.store", "cteforge.audit",
-    "cteforge.embedding",
+    "querystone.warehouse", "querystone.files", "querystone.store", "querystone.audit",
+    "querystone.embedding",
 ]
 forbidden_modules = [
-    "cteforge.parsing", "cteforge.templating", "cteforge.compose", "cteforge.trust",
-    "cteforge.services", "cteforge.cli", "cteforge.mcp", "cteforge.api",
+    "querystone.parsing", "querystone.templating", "querystone.compose", "querystone.trust",
+    "querystone.services", "querystone.cli", "querystone.mcp", "querystone.api",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Entry points go through services only"
 type = "forbidden"
 allow_indirect_imports = true  # cli -> services -> warehouse is the intended path
-source_modules = ["cteforge.cli", "cteforge.mcp", "cteforge.api"]
+source_modules = ["querystone.cli", "querystone.mcp", "querystone.api"]
 forbidden_modules = [
-    "cteforge.parsing", "cteforge.templating", "cteforge.compose", "cteforge.trust",
-    "cteforge.warehouse", "cteforge.files", "cteforge.store", "cteforge.audit",
-    "cteforge.embedding",
+    "querystone.parsing", "querystone.templating", "querystone.compose", "querystone.trust",
+    "querystone.warehouse", "querystone.files", "querystone.store", "querystone.audit",
+    "querystone.embedding",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Domain stays free of SQL, database and web libraries"
 type = "forbidden"
-source_modules = ["cteforge.domain"]
+source_modules = ["querystone.domain"]
 forbidden_modules = ["sqlglot", "sqlalchemy", "duckdb", "fastapi", "starlette", "mcp"]
 
 [[tool.importlinter.contracts]]
@@ -141,8 +141,8 @@ name = "Only store/audit use SQLAlchemy; only warehouse uses drivers"
 type = "forbidden"
 allow_indirect_imports = true
 source_modules = [
-    "cteforge.domain", "cteforge.parsing", "cteforge.templating", "cteforge.compose",
-    "cteforge.trust", "cteforge.cli", "cteforge.mcp", "cteforge.api",
+    "querystone.domain", "querystone.parsing", "querystone.templating", "querystone.compose",
+    "querystone.trust", "querystone.cli", "querystone.mcp", "querystone.api",
 ]
 forbidden_modules = ["sqlalchemy", "duckdb"]
 
@@ -151,8 +151,8 @@ name = "Only embedding uses the embedding model libraries"
 type = "forbidden"
 allow_indirect_imports = true
 source_modules = [
-    "cteforge.domain", "cteforge.parsing", "cteforge.templating", "cteforge.compose",
-    "cteforge.trust", "cteforge.warehouse", "cteforge.files", "cteforge.store",
-    "cteforge.audit", "cteforge.services", "cteforge.cli", "cteforge.mcp", "cteforge.api",
+    "querystone.domain", "querystone.parsing", "querystone.templating", "querystone.compose",
+    "querystone.trust", "querystone.warehouse", "querystone.files", "querystone.store",
+    "querystone.audit", "querystone.services", "querystone.cli", "querystone.mcp", "querystone.api",
 ]
 forbidden_modules = ["fastembed", "onnxruntime", "loguru"]

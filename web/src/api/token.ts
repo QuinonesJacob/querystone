@@ -1,5 +1,5 @@
 // API token storage: sessionStorage only (web/CLAUDE.md). Never log the token.
-const KEY = "cteforge.token";
+const KEY = "querystone.token";
 
 export function getToken(): string | null {
   try {

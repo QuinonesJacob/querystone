@@ -1,6 +1,6 @@
 """CLI test fixtures: a CliRunner bound to an isolated environment (tmp db, connections).
 
-`cli` runs commands with CTEFORGE_* pointed at a tmp directory; `demo_env` builds the demo
+`cli` runs commands with QUERYSTONE_* pointed at a tmp directory; `demo_env` builds the demo
 once per session (seeded DuckDB warehouse) and `fresh_demo` copies it for tests that change
 the library.
 """
@@ -15,15 +15,15 @@ import pytest
 from click.testing import Result
 from typer.testing import CliRunner
 
-from cteforge.cli.main import app
+from querystone.cli.main import app
 
 ENV_KEYS = (
-    "CTEFORGE_DB_URL",
-    "CTEFORGE_CONNECTIONS",
-    "CTEFORGE_DEFAULT_PROFILE",
-    "CTEFORGE_AUTH",
-    "CTEFORGE_USER",
-    "CTEFORGE_TOKEN",
+    "QUERYSTONE_DB_URL",
+    "QUERYSTONE_CONNECTIONS",
+    "QUERYSTONE_DEFAULT_PROFILE",
+    "QUERYSTONE_AUTH",
+    "QUERYSTONE_USER",
+    "QUERYSTONE_TOKEN",
 )
 
 Invoke = Callable[..., Result]
@@ -31,11 +31,11 @@ Invoke = Callable[..., Result]
 
 def make_env(directory: Path, *, user: str = "admin", connections: bool = True) -> dict[str, str]:
     env = dict.fromkeys(ENV_KEYS, "")  # Empty counts as unset (AppConfig.from_env).
-    env["CTEFORGE_DB_URL"] = f"sqlite:///{directory / 'cteforge.db'}"
+    env["QUERYSTONE_DB_URL"] = f"sqlite:///{directory / 'querystone.db'}"
     if connections:
-        env["CTEFORGE_CONNECTIONS"] = str(directory / "connections.yml")
-        env["CTEFORGE_DEFAULT_PROFILE"] = "demo"
-    env["CTEFORGE_USER"] = user
+        env["QUERYSTONE_CONNECTIONS"] = str(directory / "connections.yml")
+        env["QUERYSTONE_DEFAULT_PROFILE"] = "demo"
+    env["QUERYSTONE_USER"] = user
     return env
 
 
@@ -45,7 +45,7 @@ def invoker(env: dict[str, str]) -> Invoke:
     def invoke(*args: str, user: str | None = None, **extra_env: str) -> Result:
         run_env = dict(env)
         if user is not None:
-            run_env["CTEFORGE_USER"] = user
+            run_env["QUERYSTONE_USER"] = user
         run_env.update(extra_env)
         return runner.invoke(app, list(args), env=run_env)
 
@@ -60,8 +60,8 @@ def cli(tmp_path: Path) -> Invoke:
 
 @pytest.fixture(scope="session")
 def demo_run(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Result]:
-    """`cteforge demo DIR` run once per session: (DIR, its result)."""
-    directory = tmp_path_factory.mktemp("demo") / "cteforge-demo"
+    """`querystone demo DIR` run once per session: (DIR, its result)."""
+    directory = tmp_path_factory.mktemp("demo") / "querystone-demo"
     result = CliRunner().invoke(app, ["demo", str(directory)], env=dict.fromkeys(ENV_KEYS, ""))
     assert result.exit_code == 0, result.output
     return directory, result

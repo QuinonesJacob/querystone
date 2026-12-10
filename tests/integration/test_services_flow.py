@@ -17,13 +17,13 @@ from typing import Any
 import pytest
 import yaml
 
-from cteforge.domain.audit import AuditKind, AuditOutcome
-from cteforge.domain.errors import PermissionDeniedError
-from cteforge.domain.issues import IssueCode
-from cteforge.domain.models import DefinitionState, TeamMode, TrustLabel
-from cteforge.domain.proposals import ProposalKind, ProposalStatus
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services import (
+from querystone.domain.audit import AuditKind, AuditOutcome
+from querystone.domain.errors import PermissionDeniedError
+from querystone.domain.issues import IssueCode
+from querystone.domain.models import DefinitionState, TeamMode, TrustLabel
+from querystone.domain.proposals import ProposalKind, ProposalStatus
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services import (
     admin,
     audit_log,
     describe,
@@ -34,8 +34,8 @@ from cteforge.services import (
     run,
     search,
 )
-from cteforge.services import parse_query as parse_query_uc
-from cteforge.services.context import AppConfig, AppContext, open_context
+from querystone.services import parse_query as parse_query_uc
+from querystone.services.context import AppConfig, AppContext, open_context
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "examples"

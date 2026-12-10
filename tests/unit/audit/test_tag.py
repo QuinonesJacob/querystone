@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from cteforge.audit import new_compile_id, sql_tag, tag_sql
+from querystone.audit import new_compile_id, sql_tag, tag_sql
 
 
 def test_new_compile_id_is_12_lowercase_hex_and_unique() -> None:
@@ -16,17 +16,17 @@ def test_new_compile_id_is_12_lowercase_hex_and_unique() -> None:
 def test_sql_tag_single_definition() -> None:
     assert (
         sql_tag(["realization_rate@3"], "8f2a")
-        == "/* cteforge: realization_rate v3 compile_id=8f2a */"
+        == "/* querystone: realization_rate v3 compile_id=8f2a */"
     )
 
 
 def test_sql_tag_multiple_definitions_keep_order() -> None:
     tag = sql_tag(["b_def@1", "a_def@12"], "abc123")
-    assert tag == "/* cteforge: b_def v1, a_def v12 compile_id=abc123 */"
+    assert tag == "/* querystone: b_def v1, a_def v12 compile_id=abc123 */"
 
 
 def test_sql_tag_exploratory_when_no_definitions() -> None:
-    assert sql_tag([], "deadbeef") == "/* cteforge: exploratory compile_id=deadbeef */"
+    assert sql_tag([], "deadbeef") == "/* querystone: exploratory compile_id=deadbeef */"
 
 
 @pytest.mark.parametrize(
@@ -91,11 +91,11 @@ def test_tag_sql_prefixes_tag_on_its_own_line() -> None:
     [
         "",
         "SELECT 1",
-        "/* cteforge: x */ DROP TABLE t; /* cteforge: y */",
-        "/* cteforge: a\nb */",
+        "/* querystone: x */ DROP TABLE t; /* querystone: y */",
+        "/* querystone: a\nb */",
         "/* other: x */",
-        "/* cteforge: */",
-        "-- cteforge: x",
+        "/* querystone: */",
+        "-- querystone: x",
     ],
 )
 def test_tag_sql_rejects_anything_but_a_single_line_tag(tag: str) -> None:

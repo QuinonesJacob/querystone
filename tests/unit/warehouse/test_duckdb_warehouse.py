@@ -3,10 +3,10 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.warehouse.duckdb import DuckDBWarehouse
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.warehouse.duckdb import DuckDBWarehouse
 
 
 @pytest.fixture()
@@ -138,7 +138,7 @@ def test_single_selects_still_run_and_explain(wh, sql):
 def test_errors_do_not_reveal_home_directory_or_os_user(db_path, monkeypatch):
     import getpass
 
-    import cteforge.warehouse.duckdb as duck
+    import querystone.warehouse.duckdb as duck
 
     home = db_path.parent / "home" / "jdoe-host"
     monkeypatch.setattr(duck.Path, "home", classmethod(lambda cls: home))

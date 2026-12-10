@@ -32,7 +32,7 @@ function token(over: Partial<TokenCard> = {}): TokenCard {
     id: "t0",
     user_name: "vic",
     name: "default",
-    prefix: "cfg_pat_abcd",
+    prefix: "qs_pat_abcde",
     created_at: "2026-11-17T00:00:00Z",
     created_by: "vic",
     last_used_at: null,
@@ -123,9 +123,9 @@ describe("SettingsPage", () => {
       "GET /tools": () => ({ body: [] }),
       "GET /me/tokens": () => ({ body: tokens }),
       "POST /me/tokens": (body) => {
-        const made = token({ id: "t1", name: (body as { name: string }).name, prefix: "cfg_pat_NEW1" });
+        const made = token({ id: "t1", name: (body as { name: string }).name, prefix: "qs_pat_NEW1s" });
         tokens = [...tokens, made];
-        return { status: 201, body: { token: "cfg_pat_NEW1secretsecret", info: made } };
+        return { status: 201, body: { token: "qs_pat_NEW1secretsecret", info: made } };
       },
       "DELETE /me/tokens/t0": () => {
         tokens = tokens.map((t) => (t.id === "t0" ? { ...t, state: "revoked" as const, tools: [] } : t));
@@ -141,7 +141,7 @@ describe("SettingsPage", () => {
     await user.type(screen.getByLabelText(/Token name/), "Claude Code");
     await user.click(screen.getByLabelText("check and run"));
     await user.click(screen.getByRole("button", { name: "Generate token" }));
-    expect(await screen.findByLabelText("Token")).toHaveTextContent("cfg_pat_NEW1secretsecret");
+    expect(await screen.findByLabelText("Token")).toHaveTextContent("qs_pat_NEW1secretsecret");
     expect(api.calls.find((c) => c.method === "POST")!.body).toEqual({
       name: "Claude Code",
       expires_at: null,
@@ -179,7 +179,7 @@ describe("SettingsPage", () => {
       "PATCH /users/root": (body) => ({ body: { ...users[0], ...(body as object) } }),
       "POST /users/vic/tokens": () => ({
         status: 201,
-        body: { token: "cfg_pat_FORVICsecret", info: token({ id: "tn", user_name: "vic" }) },
+        body: { token: "qs_pat_FORVICsecret", info: token({ id: "tn", user_name: "vic" }) },
       }),
     });
     renderPage("/settings/users");
@@ -192,7 +192,7 @@ describe("SettingsPage", () => {
     await user.click(byButton("Generate token for vic"));
     await user.type(screen.getByLabelText(/Token name/), "laptop");
     await user.click(byButton("Generate token for vic"));
-    expect(await screen.findByLabelText("Token")).toHaveTextContent("cfg_pat_FORVICsecret");
+    expect(await screen.findByLabelText("Token")).toHaveTextContent("qs_pat_FORVICsecret");
     expect(api.calls.find((c) => c.path === "/users/vic/tokens")!.body).toMatchObject({ name: "laptop" });
     await user.click(screen.getByLabelText("vic is active"));
     await waitFor(() => expect(api.calls.filter((c) => c.method === "PATCH").at(-1)!.body).toEqual({ active: false }));

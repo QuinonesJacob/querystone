@@ -5,9 +5,9 @@ import time
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.parsing.analyze import LiteralContext as C
-from cteforge.parsing.analyze import analyze, referenced_tables
+from querystone.domain.dialects import Dialect
+from querystone.parsing.analyze import LiteralContext as C
+from querystone.parsing.analyze import analyze, referenced_tables
 
 D = Dialect.DUCKDB
 SCHEMA = {

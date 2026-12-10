@@ -1,5 +1,5 @@
 // Who is signed in. A token comes from sessionStorage; if GET /me works without a token,
-// the server runs with CTEFORGE_AUTH=off (local single-user mode, ADR 0018).
+// the server runs with QUERYSTONE_AUTH=off (local single-user mode, ADR 0018).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { onUnauthorized } from "../api/client";
 import { getMe } from "../api/endpoints";

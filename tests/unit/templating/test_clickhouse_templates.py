@@ -11,16 +11,16 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.codec import annotations_from_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import AnnotationError, SqlParseError
-from cteforge.domain.issues import Severity
-from cteforge.domain.models import Annotation, Definition
-from cteforge.domain.variables import Role, VariableType
-from cteforge.parsing.analyze import analyze, find_grains, parse
-from cteforge.templating.render import render, render_tree, template_slots
-from cteforge.templating.roundtrip import roundtrip_check
-from cteforge.templating.template import apply_annotations
+from querystone.domain.codec import annotations_from_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import AnnotationError, SqlParseError
+from querystone.domain.issues import Severity
+from querystone.domain.models import Annotation, Definition
+from querystone.domain.variables import Role, VariableType
+from querystone.parsing.analyze import analyze, find_grains, parse
+from querystone.templating.render import render, render_tree, template_slots
+from querystone.templating.roundtrip import roundtrip_check
+from querystone.templating.template import apply_annotations
 
 CH = Dialect.CLICKHOUSE
 TESTS = Path(__file__).resolve().parents[2]

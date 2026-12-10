@@ -1,4 +1,4 @@
-// Builds the GUI, creates a fresh `cteforge demo` in a temp dir, starts `cteforge serve` on a
+// Builds the GUI, creates a fresh `querystone demo` in a temp dir, starts `querystone serve` on a
 // free port with auth on, and creates a second human approver for four-eyes tests. Shares the
 // server URL and tokens with the specs through E2E_* environment variables (inherited by the
 // workers). Returns the teardown, which stops the server and removes the temp dir.
@@ -38,14 +38,14 @@ function readEnvSh(path: string): Record<string, string> {
 
 function token(stdout: string, who: "admin" | "agent"): string {
   const m = new RegExp(`^${who} token \\([^)]*\\):\\s+(\\S+)$`, "m").exec(stdout);
-  if (!m?.[1]) throw new Error(`no ${who} token in cteforge demo output:\n${stdout}`);
+  if (!m?.[1]) throw new Error(`no ${who} token in querystone demo output:\n${stdout}`);
   return m[1];
 }
 
 async function waitForServer(base: string, proc: ChildProcess, logPath: string): Promise<void> {
   const deadline = Date.now() + 90_000;
   while (Date.now() < deadline) {
-    if (proc.exitCode !== null) throw new Error(`cteforge serve exited early:\n${readFileSync(logPath, "utf8")}`);
+    if (proc.exitCode !== null) throw new Error(`querystone serve exited early:\n${readFileSync(logPath, "utf8")}`);
     try {
       // Up when the API answers; no token → 401 (auth is on).
       const res = await fetch(`${base}/api/v1/me`);
@@ -55,20 +55,20 @@ async function waitForServer(base: string, proc: ChildProcess, logPath: string):
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  throw new Error(`cteforge serve not healthy:\n${readFileSync(logPath, "utf8")}`);
+  throw new Error(`querystone serve not healthy:\n${readFileSync(logPath, "utf8")}`);
 }
 
 export default async function globalSetup(): Promise<() => Promise<void>> {
   execFileSync("npm", ["run", "build"], { cwd: WEB, stdio: "inherit" });
 
-  const tmp = mkdtempSync(join(tmpdir(), "cteforge-e2e-"));
+  const tmp = mkdtempSync(join(tmpdir(), "querystone-e2e-"));
   const demoDir = join(tmp, "demo");
   // Tests never download or load the embedding model: meaning search off (keyword only).
   const baseEnv = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("CTEFORGE_"))),
-    CTEFORGE_SEARCH_EMBEDDINGS: "off",
+    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("QUERYSTONE_"))),
+    QUERYSTONE_SEARCH_EMBEDDINGS: "off",
   };
-  const stdout = execFileSync("uv", ["run", "--directory", ROOT, "cteforge", "demo", demoDir], {
+  const stdout = execFileSync("uv", ["run", "--directory", ROOT, "querystone", "demo", demoDir], {
     cwd: tmp,
     env: baseEnv,
     encoding: "utf8",
@@ -76,13 +76,13 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   });
   const adminToken = token(stdout, "admin");
   const agentToken = token(stdout, "agent");
-  const env = { ...baseEnv, ...readEnvSh(join(demoDir, "env.sh")), CTEFORGE_AUTH: "on" };
+  const env = { ...baseEnv, ...readEnvSh(join(demoDir, "env.sh")), QUERYSTONE_AUTH: "on" };
 
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   const logPath = join(tmp, "serve.log");
   const log = openSync(logPath, "w");
-  const proc = spawn("uv", ["run", "--directory", ROOT, "cteforge", "serve", "--port", String(port)], {
+  const proc = spawn("uv", ["run", "--directory", ROOT, "querystone", "serve", "--port", String(port)], {
     cwd: demoDir,
     env,
     stdio: ["ignore", log, log],

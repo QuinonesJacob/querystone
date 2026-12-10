@@ -1,5 +1,5 @@
 -- Paid revenue per month and sales channel for customers in one country (synthetic shop
--- schema: customers -> orders). Trusted MySQL query used by cteforge's tests (ADR 0028).
+-- schema: customers -> orders). Trusted MySQL query used by Querystone's tests (ADR 0028).
 -- MySQL has no DATE_TRUNC: the month is DATE_FORMAT(..., '%Y-%m-01').
 SELECT
   DATE_FORMAT(o.created_at, '%Y-%m-01') AS period,

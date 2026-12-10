@@ -8,29 +8,29 @@ from collections.abc import Iterator
 import pytest
 from sqlalchemy import select
 
-from cteforge.domain.access import Tool, ToolMode
-from cteforge.domain.audit import AuditKind, AuditOutcome
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import (
+from querystone.domain.access import Tool, ToolMode
+from querystone.domain.audit import AuditKind, AuditOutcome
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import (
     NotFoundError,
     PermissionDeniedError,
     PolicyError,
     StoreError,
 )
-from cteforge.domain.issues import IssueCode
-from cteforge.domain.models import TeamMode
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services import admin
-from cteforge.services.auth import authenticate, hash_token
-from cteforge.services.context import (
+from querystone.domain.issues import IssueCode
+from querystone.domain.models import TeamMode
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services import admin
+from querystone.services.auth import authenticate, hash_token
+from querystone.services.context import (
     DEFAULT_CONNECTION_SETTING,
     AppConfig,
     AppContext,
     open_context,
     team_mode,
 )
-from cteforge.store import tables
+from querystone.store import tables
 
 FIXED = dt.datetime(2026, 11, 16, 9, 30, tzinfo=dt.UTC)
 
@@ -64,7 +64,7 @@ def _no_token_in_audit(ctx: AppContext, *tokens: str) -> None:
 def test_bootstrap_only_while_no_users(ctx: AppContext) -> None:
     user, token = admin.bootstrap_admin(ctx, "root")
     assert user.role == UserRole.ADMIN and user.kind is ActorKind.HUMAN
-    assert token.startswith("cfg_pat_")
+    assert token.startswith("qs_pat_")
     assert authenticate(ctx, token).name == "root"
     [info] = ctx.store.list_tokens("root")
     assert info.name == "default" and info.prefix == token[:12]
@@ -525,7 +525,7 @@ def test_admins_set_profiles_agent_admins_never_an_admin_users(ctx: AppContext, 
 
 
 def test_audit_page_names_actors_email_only_for_user_listers(ctx: AppContext, root: User) -> None:
-    from cteforge.services.audit_log import list_audit
+    from querystone.services.audit_log import list_audit
 
     admin.update_profile(ctx, root, display_name="Root Admin", email="root@example.com")
     page = list_audit(ctx, root)

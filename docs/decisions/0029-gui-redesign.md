@@ -5,7 +5,7 @@ Status: accepted · 2026-11-17 · implemented 2026-11-18 (see "as built" below) 
 ## Context
 The user produced a visual redesign (`cteforge redesign.html`: Library, Definition, Import,
 Proposal review, Join map, User menu, Log; light and dark). Parts of it showed features
-cteforge does not have. The rule for building it: keep the look, stay true to the product,
+Querystone does not have. The rule for building it: keep the look, stay true to the product,
 add no buttons or features the product does not have. Running queries is an agent's job
 (MCP); people schedule runs through the API or CLI.
 
@@ -67,10 +67,10 @@ add no buttons or features the product does not have. Running queries is an agen
 - Real call names (`search`, `get_definition`, `compile_and_run`, `check_and_run`,
   `propose` (op), `review` (op), `admin` (op)…), actor and kind, definitions, trust label,
   outcome, rows, duration, compile ID; a row expands to the values, question, token prefix
-  (`cfg_pat_…`) and connection. Result rows are never stored (ADR 0008).
+  (`qs_pat_…`) and connection. Result rows are never stored (ADR 0008).
 
 ## Consequences
-- The GUI shows only what cteforge does. Running from a browser is gone; scheduled and
+- The GUI shows only what Querystone does. Running from a browser is gone; scheduled and
   agent runs are unaffected.
 - Small backend additions: user display name / email, per-source join type and location
   on join edges, +/− line counts on proposals.
@@ -170,7 +170,7 @@ classification lives in `services/_audit.py` (tested for completeness).
 **Users.** Display name ≤ 80 characters without control characters; email ≤ 254, one `@`,
 a dot in the domain, no spaces; bad input is a PolicyError (409) with a message, like other
 admin input. `PUT /me/profile` needs no tool; another user's profile needs `manage_user`
-(+ `can_manage_user`). CLI: `cteforge user profile NAME --display-name --email`.
+(+ `can_manage_user`). CLI: `querystone user profile NAME --display-name --email`.
 
 **Removed.** The Run tab, RunPanel / RunResult / RunVariableField / ResultsTable /
 VariableInput and `lib/variableForm.ts` (the grain list moved to `lib/importBuilder.ts`),

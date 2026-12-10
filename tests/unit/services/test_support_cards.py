@@ -9,11 +9,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from cteforge.domain.audit import AuditEvent, AuditKind
-from cteforge.domain.codec import definition_to_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.issues import Issue, IssueCode, Severity
-from cteforge.domain.models import (
+from querystone.domain.audit import AuditEvent, AuditKind
+from querystone.domain.codec import definition_to_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.issues import Issue, IssueCode, Severity
+from querystone.domain.models import (
     Composition,
     Definition,
     DefinitionRef,
@@ -23,12 +23,12 @@ from cteforge.domain.models import (
     JoinKey,
     TrustLabel,
 )
-from cteforge.domain.proposals import Proposal, ProposalKind
-from cteforge.domain.users import ActorKind
-from cteforge.domain.variables import VariableType, expected_format
-from cteforge.files.definitions import load_definition
-from cteforge.parsing.analyze import analyze
-from cteforge.services.cards import (
+from querystone.domain.proposals import Proposal, ProposalKind
+from querystone.domain.users import ActorKind
+from querystone.domain.variables import VariableType, expected_format
+from querystone.files.definitions import load_definition
+from querystone.parsing.analyze import analyze
+from querystone.services.cards import (
     AuditPage,
     DefinitionCard,
     ProposalOutcome,
@@ -176,7 +176,7 @@ def test_parse_report_from_analysis() -> None:
 
 def test_run_outcome_round_trips_json() -> None:
     outcome = RunOutcome(
-        sql="/* cteforge: x v1 compile_id=ab */\nSELECT 1",
+        sql="/* querystone: x v1 compile_id=ab */\nSELECT 1",
         dialect=Dialect.DUCKDB,
         label=TrustLabel.VERIFIED,
         reasons=["one verified definition"],

@@ -1,10 +1,10 @@
-# cteforge — Design
+# Querystone — Design
 
-> Source of truth for *what* cteforge is and *why* it is built this way.
+> Source of truth for *what* Querystone is and *why* it is built this way.
 > Individual decisions are recorded in [`decisions/`](decisions/). When code changes a
 > decision, update this file and the relevant ADR in the same commit.
 
-Status: pre-alpha. M1–M5 built and wired end to end (`cteforge demo` → `cteforge serve`: GUI, HTTP API, MCP over
+Status: pre-alpha. M1–M5 built and wired end to end (`querystone demo` → `querystone serve`: GUI, HTTP API, MCP over
 stdio and streamable HTTP); M6 connectors built; DuckDB, Postgres, ClickHouse and MySQL are verified against
 real engines in CI; the cloud warehouses (Redshift, Snowflake, BigQuery, Databricks) are not (see §16).
 
@@ -16,16 +16,16 @@ AI agents that write SQL get business questions wrong in ways that look right. T
 know what a metric actually means, which joins are safe, or which logic must stay fixed.
 Teams already have queries they trust, but agents can't find or reuse them in a structured way.
 
-**cteforge** is an open-source server (GUI + MCP) that turns a team's trusted SQL into a
+**Querystone** is an open-source server (GUI + MCP) that turns a team's trusted SQL into a
 library agents can search, reuse, change safely, and build on.
 
 Origin: using an internal SQL-definitions tool in a way it wasn't designed for — storing
 verified SQL with plain-language descriptions and instructions for combining CTEs — showed
-that this was where the real value was. cteforge builds that use directly into the tools.
+that this was where the real value was. Querystone builds that use directly into the tools.
 
 ## 2. Positioning
 
-| | Semantic layers (WrenAI MDL, dbt Semantic Layer, Cube) | cteforge |
+| | Semantic layers (WrenAI MDL, dbt Semantic Layer, Cube) | Querystone |
 |---|---|---|
 | Starting point | Model tables, joins, metrics first | Paste SQL you already trust |
 | What you describe | The whole data world | Only the parts of a query that change ("the holes") |
@@ -123,7 +123,7 @@ Rules:
 | `get_definition(id)` — full card: meaning, variables with input formats, outputs, grain, used by, joins to; for a composed definition its parts, fixed/open variables and compiled SQL | `propose_definition(sql \| composition, dialect?, metadata, annotations?)` — exactly one of `sql` / `composition` ({uses, select?, fixed?}; parts need no annotations; an omitted `dialect`: §12) |
 | `compile_and_run(uses, values, select?)` — composed definitions are used by id like any other (values `<alias>.<var>`); `run=false` returns the full compiled SQL | `revise_definition(id, base_version, sql? \| composition?, metadata?, annotations?)`; with `new_id` alone it proposes a rename (ADR 0024) |
 | `check_and_run(sql)` — exploratory, labeled; SQL that is a definition's original query gets a `matches_definition` hint to use `compile_and_run` instead | `propose_join(action: annotate \| add, …)` — relationship / traps / notes on an existing edge, or an edge no definition contains (checked against the warehouse; an agent's `add` never auto-applies) |
-| `list_joins(table?, known_only?)` · `describe_tables(tables?)` — discovery: join-map edges (keys, relationship, traps, notes, sources, known, confirmed), columns + types (+ units the library declares) | (`version`, `state`, `schema_version` are set by cteforge, never by the caller) |
+| `list_joins(table?, known_only?)` · `describe_tables(tables?)` — discovery: join-map edges (keys, relationship, traps, notes, sources, known, confirmed), columns + types (+ units the library declares) | (`version`, `state`, `schema_version` are set by Querystone, never by the caller) |
 
 | Review (when allowed) | Admin (when allowed) |
 |---|---|
@@ -194,7 +194,7 @@ four-eyes still applies). See ADR 0007.
 ## 9. Server architecture (M3+)
 
 Sign-in roadmap (ADR 0027): tokens now → optional OIDC GUI sign-in → optional MCP OAuth
-with cteforge as its own authorization server.
+with Querystone as its own authorization server.
 
 - Self-hosted server: Postgres (SQLite for local single-user), web GUI, MCP endpoint.
 - Every change is a proposal. **Roles are configurable** (ADR 0027): each role has
@@ -209,14 +209,14 @@ with cteforge as its own authorization server.
   (+ review everything, verify, view_audit), admin (everything; its Allowed list is fixed).
   Admin tools other than `view_audit` exist only in the admin role. A role in use cannot
   be deleted; built-ins can be edited, not deleted.
-- **Personal access tokens** (GitHub-style): many named tokens per user (`cfg_pat_` + 43
+- **Personal access tokens** (GitHub-style): many named tokens per user (`qs_pat_` + 43
   random characters), shown once, stored as SHA-256 hashes, with a 12-character prefix,
   created/last-used times (last use written at most once a minute), an optional expiry and
   their own tool list: **follow role** (role defaults + include − exclude; new defaults
   follow) or **only these**. Effective tools = role Allowed ∩ the token's list, minus
   `verify` for an agent whose role is not admin. A revoked or expired token, or a
   deactivated user, gets the same generic 401 on the next call. People generate their own
-  tokens (Settings → My tokens, `cteforge token create`); a human admin generates tokens for
+  tokens (Settings → My tokens, `querystone token create`); a human admin generates tokens for
   any user (so `manage_user` is effectively full admin power); agents never receive a token
   from any surface. A token never creates a token of its own user with tools it does not
   hold itself, that outlives it, or that follows the role when it is itself `only`; such a
@@ -229,7 +229,7 @@ with cteforge as its own authorization server.
 - **Users** have a name (login), a kind (human | agent), a role, an active flag and, since
   ADR 0029, an optional **display name** and **email** (≤ 80 / ≤ 254 characters; the
   email's format is checked lightly). A user sets their own (`PUT /me/profile`); an admin
-  with `manage_user` sets anyone's (`PATCH /users/{name}`, `cteforge user profile`; agent
+  with `manage_user` sets anyone's (`PATCH /users/{name}`, `querystone user profile`; agent
   admins never an admin user's). They are shown in the GUI's user menu, Users & roles,
   token lists and as the Log's actor (the email only to callers holding `list_users`),
   never in search results or on definition cards. Changes are audited.
@@ -260,7 +260,7 @@ with cteforge as its own authorization server.
   `manage_settings`) and users/roles/tokens (`list_users`, `manage_user`, `manage_role`)
   belong to the admin role. The default connection decides the default dialect:
   the dialect follows the connection (ADR 0021). Resolution: the admin's setting →
-  `CTEFORGE_DEFAULT_PROFILE` → the only profile → none.
+  `QUERYSTONE_DEFAULT_PROFILE` → the only profile → none.
 
 ## 10. Warehouses
 
@@ -279,7 +279,7 @@ the server runs one statement per request. Column types come from `system.column
 are `database.table`. Common ClickHouse filter shapes on trace-like data are variables:
 `has(arr, 'x')`, `hasAny` / `hasAll` element lists, lambdas (`arrayExists(x -> x = 'a',
 arr)`), `ARRAY JOIN` names, `map['k']`, `JSONExtractString(...)`, `match(s, 're')`.
-Trusted SQL must not contain ClickHouse query parameters (`{x:String}`): cteforge runs
+Trusted SQL must not contain ClickHouse query parameters (`{x:String}`): Querystone runs
 SQL as written and uses that syntax for its own template placeholders (ADR 0025).
 
 MySQL uses PyMySQL (password auth, a named read-only user, verified TLS by default, charset
@@ -287,7 +287,7 @@ utf8mb4). Every call is its own `START TRANSACTION READ ONLY` with a session
 `max_execution_time`, then rolled back; the server refuses multi-statement strings (the
 driver never enables them). Column types come from `information_schema.columns`
 (`column_type`: `tinyint(1)`, `int unsigned`, `enum(...)`); names are `database.table`.
-cteforge reads MySQL as under the default sql_mode; the connector refuses a session with
+Querystone reads MySQL as under the default sql_mode; the connector refuses a session with
 NO_BACKSLASH_ESCAPES, ANSI_QUOTES or PIPES_AS_CONCAT. Trusted MySQL SQL must not contain
 executable comments (`/*! ... */`) or `MAX_EXECUTION_TIME` / `SET_VAR` hints: MySQL runs the
 former, which no check can see, and the latter would lift the statement timeout (ADR 0028).
@@ -298,7 +298,7 @@ on the self-hosted server. See ADR 0004.
 
 ## 11. Audit (M3)
 
-cteforge logs **its own** tool calls: question, definitions + versions, variable values, trust
+Querystone logs **its own** tool calls: question, definitions + versions, variable values, trust
 label, result metadata (row count, duration, accepted/rejected). It does **not** duplicate the
 warehouse's query history and does **not** store result rows by default.
 
@@ -313,7 +313,7 @@ its hash) and, for runs, the connection used. The GUI shows the audit log as the
 duration, compile ID; a row opens the values, question, token prefix and connection.
 
 Every compiled query carries a tag that lands in the warehouse's own logs:
-`/* cteforge: realization_rate v3 compile_id=8f2a */` — so the two logs can be joined.
+`/* querystone: realization_rate v3 compile_id=8f2a */` — so the two logs can be joined.
 See ADR 0008.
 
 ## 12. Dialect policy
@@ -413,7 +413,7 @@ Revising a definition keeps its source dialect.
   by readonly: grant the user SELECT on its databases only.
 - Proposal check runs never return the warehouse's runtime error text (it can quote data
   values, and proposals are readable by every viewer, also in strict mode); only its class.
-- `CTEFORGE_AUTH=off` accepts only connections whose socket is loopback (peer and local
+- `QUERYSTONE_AUTH=off` accepts only connections whose socket is loopback (peer and local
   address), whatever the Host header says (ADR 0018).
 - Tokens (ADR 0027): stored only as SHA-256 hashes; the value is returned once, in the
   response that generates it, to a human caller only (never through MCP or to an agent);
@@ -436,7 +436,7 @@ Revising a definition keeps its source dialect.
 - A definition has an `id` (slug, filled in from the title and locked on import) and an
   integer `version`. The ID can be renamed deliberately: the person sees everything that
   uses it and types the new ID to confirm; it is a proposal like any change; references
-  inside cteforge are updated; former IDs stay searchable and a former ID's not-found
+  inside Querystone are updated; former IDs stay searchable and a former ID's not-found
   error names the new one; no silent alias (ADR 0024). A rename creates no version: version
   numbers, state and verification are kept, and stored versions are rewritten to the new
   ID (the audit log is not). A former ID is never given to another definition.
@@ -553,7 +553,7 @@ fusion into one `search` call.
 - Vectors are derived data: written on apply when the model is loaded, filled in by
   searches, backfilled by servers in the background (`search-index rebuild` by hand).
 - If the model can't load, search is keyword-only and says so (a `note` on each hit);
-  `CTEFORGE_SEARCH_EMBEDDINGS=off` turns meaning search off. Past questions in the
+  `QUERYSTONE_SEARCH_EMBEDDINGS=off` turns meaning search off. Past questions in the
   search document: later, opt-in.
 
 ## Out of scope

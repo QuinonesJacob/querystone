@@ -11,7 +11,7 @@ Runnable sample data for demos and integration tests. Project root: ../CLAUDE.md
 - `queries/*.sql` — sample trusted queries.
 - `definitions/<name>.annotations.yml` — the analyst's annotations for `queries/<name>.sql`.
 - `definitions/<name>.yml` — definition files generated from them; regenerate with
-  `uv run cteforge import examples/queries/<name>.sql examples/definitions/<name>.annotations.yml
+  `uv run querystone import examples/queries/<name>.sql examples/definitions/<name>.annotations.yml
   -w examples/warehouse.duckdb -o examples/definitions/<name>.yml` (an integration test
   checks they match a fresh import).
 
@@ -23,7 +23,7 @@ Files that exist now:
 | `definitions/realization_rate_grain.annotations.yml` | same query plus a `grain` variable (M1.5, `deals_in_region.G1`); definition id `realization_rate_by_grain`; no generated `.yml` |
 | `queries/booked_vs_collected.sql` | one period bound in two CTEs, strptime text with a suggested format, a number inside arithmetic with a `unit` |
 | `definitions/booked_vs_collected.annotations.yml` / `.yml` | its annotations and generated definition |
-| `connections.example.yml` | profile file for `CTEFORGE_CONNECTIONS` |
+| `connections.example.yml` | profile file for `QUERYSTONE_CONNECTIONS` |
 | `seed_warehouse.py` → `warehouse.duckdb` | synthetic tables `accounts`, `deals`, `invoices` |
 
 If something does not clearly fit one of the above, it does not belong here.

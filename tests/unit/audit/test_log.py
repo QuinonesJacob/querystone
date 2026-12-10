@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-from cteforge.audit import AuditLog
-from cteforge.domain.audit import AuditEvent, AuditKind, AuditOutcome
-from cteforge.domain.errors import AuditError
-from cteforge.domain.models import TrustLabel
-from cteforge.domain.users import ActorKind
+from querystone.audit import AuditLog
+from querystone.domain.audit import AuditEvent, AuditKind, AuditOutcome
+from querystone.domain.errors import AuditError
+from querystone.domain.models import TrustLabel
+from querystone.domain.users import ActorKind
 
 T0 = dt.datetime(2026, 11, 16, 12, 0, tzinfo=dt.UTC)
 
@@ -64,7 +64,7 @@ def test_in_memory_url_persists_across_calls() -> None:
 
 
 def test_file_database_is_shared_between_instances(tmp_path: Path) -> None:
-    url = f"sqlite:///{tmp_path / 'cteforge.db'}"
+    url = f"sqlite:///{tmp_path / 'querystone.db'}"
     first = AuditLog(url)
     first.init_schema()
     event = make_event()
@@ -121,7 +121,7 @@ def test_list_events_error_does_not_leak_filter_values() -> None:
 
 
 def test_init_schema_error_names_only_exception_class(tmp_path: Path) -> None:
-    url = f"sqlite:///{tmp_path / 'missing-dir' / 'cteforge.db'}"
+    url = f"sqlite:///{tmp_path / 'missing-dir' / 'querystone.db'}"
     with pytest.raises(AuditError) as info:
         AuditLog(url).init_schema()
     assert str(info.value) == "could not create audit schema (OperationalError)"

@@ -62,11 +62,11 @@ export function SideNav() {
   return (
     <aside className="sidebar">
       <div className="sidebar-top">
-        <NavLink to="/" className="brand" aria-label="cteforge home">
+        <NavLink to="/" className="brand" aria-label="Querystone home">
           <span className="brand-mark" aria-hidden="true">
             <Icon name="brand" size={16} strokeWidth={2.4} />
           </span>
-          cteforge
+          Querystone
         </NavLink>
         <button
           type="button"

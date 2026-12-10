@@ -118,7 +118,7 @@ export function TokenForm({ idPrefix, catalog, allowed, defaults, busy, submitLa
       {session && (
         <p className="muted small">
           This token is tied to the one you signed in with: revoking that one revokes this one too. To replace a
-          token, generate the new one from another session (or with <code>cteforge token create</code>) first.
+          token, generate the new one from another session (or with <code>querystone token create</code>) first.
         </p>
       )}
       {note}

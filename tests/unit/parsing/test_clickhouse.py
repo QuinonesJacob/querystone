@@ -3,10 +3,10 @@ parameters, clauses kept exactly, two-part names. Checked against sqlglot 30.31.
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import SqlParseError
-from cteforge.domain.variables import VariableType
-from cteforge.parsing.analyze import (
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import SqlParseError
+from querystone.domain.variables import VariableType
+from querystone.parsing.analyze import (
     LiteralContext,
     analyze,
     generate,
@@ -14,7 +14,7 @@ from cteforge.parsing.analyze import (
     referenced_tables,
     transpile,
 )
-from cteforge.parsing.types import compatible_variable_types
+from querystone.parsing.types import compatible_variable_types
 
 CH = Dialect.CLICKHOUSE
 DATE = {VariableType.DATE, VariableType.DATE_RANGE}

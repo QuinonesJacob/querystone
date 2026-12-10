@@ -3,11 +3,11 @@
 import pytest
 from pydantic import ValidationError
 
-from cteforge.domain.codec import definition_from_yaml, definition_to_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import VariableValueError
-from cteforge.domain.models import Definition, VariableSlot, VariableSpec
-from cteforge.domain.variables import (
+from querystone.domain.codec import definition_from_yaml, definition_to_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import VariableValueError
+from querystone.domain.models import Definition, VariableSlot, VariableSpec
+from querystone.domain.variables import (
     PLACEHOLDER_FIELDS,
     Grain,
     Role,

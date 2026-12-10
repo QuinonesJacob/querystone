@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.models import DefinitionState, JoinEdge, JoinKey
-from cteforge.domain.search import SearchVector, document_sha256, search_document
-from cteforge.files.definitions import load_definition
+from querystone.domain.models import DefinitionState, JoinEdge, JoinKey
+from querystone.domain.search import SearchVector, document_sha256, search_document
+from querystone.files.definitions import load_definition
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 

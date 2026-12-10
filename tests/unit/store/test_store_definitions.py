@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.errors import StaleVersionError, StoreError
-from cteforge.domain.models import Definition, DefinitionState
-from cteforge.store import Store
-from cteforge.store.store import Store as StoreClass
+from querystone.domain.errors import StaleVersionError, StoreError
+from querystone.domain.models import Definition, DefinitionState
+from querystone.store import Store
+from querystone.store.store import Store as StoreClass
 
 MakeDef = Callable[..., Definition]
 
@@ -197,7 +197,7 @@ def test_memory_database_persists_across_calls() -> None:
 
 def test_newer_schema_version_is_refused(file_url: str, tmp_path: Path) -> None:
     Store(file_url).init_schema()
-    with sqlite3.connect(tmp_path / "cteforge.db") as conn:
+    with sqlite3.connect(tmp_path / "querystone.db") as conn:
         conn.execute("UPDATE schema_meta SET value = '99' WHERE key = 'schema_version'")
     with pytest.raises(StoreError, match="newer"):
         Store(file_url).init_schema()

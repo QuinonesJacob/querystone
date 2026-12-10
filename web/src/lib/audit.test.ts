@@ -44,8 +44,8 @@ describe("Log rows (ADR 0029)", () => {
       ["rr.regions", "NA, EMEA"],
       ["limit", "5"],
     ]);
-    const e = ev({ extra: { op: "x", token_id: "t1", token_prefix: "cfg_pat_abcd", profile: "warehouse", run: true } });
-    expect(eventContext(e)).toEqual({ token: "cfg_pat_abcd…", connection: "warehouse" });
+    const e = ev({ extra: { op: "x", token_id: "t1", token_prefix: "qs_pat_abcde", profile: "warehouse", run: true } });
+    expect(eventContext(e)).toEqual({ token: "qs_pat_abcde…", connection: "warehouse" });
     expect(eventContext(ev({}))).toEqual({ token: null, connection: null });
     expect(otherExtras(e)).toEqual([["run", "true"]]);
     expect(actorName(e, { bot: { display_name: "Finance bot" } })).toBe("Finance bot");

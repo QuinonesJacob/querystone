@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.audit import AuditKind, AuditOutcome
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import NotFoundError, PolicyError, RenderError, VariableValueError
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import (
+from querystone.domain.audit import AuditKind, AuditOutcome
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import NotFoundError, PolicyError, RenderError, VariableValueError
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import (
     Definition,
     DefinitionRef,
     DefinitionState,
@@ -24,12 +24,12 @@ from cteforge.domain.models import (
     TeamMode,
     TrustLabel,
 )
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.files.definitions import load_definition
-from cteforge.services._library import matching_edge
-from cteforge.services.cards import json_rows
-from cteforge.services.context import AppConfig, AppContext, open_context, set_team_mode
-from cteforge.services.run import compile_and_run
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.files.definitions import load_definition
+from querystone.services._library import matching_edge
+from querystone.services.cards import json_rows
+from querystone.services.context import AppConfig, AppContext, open_context, set_team_mode
+from querystone.services.run import compile_and_run
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "examples"
@@ -90,7 +90,9 @@ def test_single_definition_returns_the_original_querys_rows(ctx: AppContext) -> 
     assert out.columns == expected.columns == ["month", "region", "realization_rate"]
     assert out.rows == json_rows(expected.rows) and out.row_count == len(expected.rows) > 0
     assert out.definitions == ["realization_rate@1"]
-    assert out.sql.startswith(f"/* cteforge: realization_rate v1 compile_id={out.compile_id} */\n")
+    assert out.sql.startswith(
+        f"/* querystone: realization_rate v1 compile_id={out.compile_id} */\n"
+    )
     assert not [i for i in out.issues if i.severity is Severity.ERROR]
 
 
@@ -167,7 +169,7 @@ def test_join_on_declared_keys_is_built_from_verified_parts(ctx: AppContext) -> 
     codes = {i.code for i in out.issues}
     assert IssueCode.FAN_OUT_RISK in codes and IssueCode.UNKNOWN_JOIN not in codes
     assert out.definitions == ["realization_rate@1", "booked_vs_collected@1"]
-    assert out.sql.startswith("/* cteforge: realization_rate v1, booked_vs_collected v1 ")
+    assert out.sql.startswith("/* querystone: realization_rate v1, booked_vs_collected v1 ")
 
 
 def test_unknown_join_between_definitions_lowers_label(ctx: AppContext) -> None:
@@ -463,7 +465,7 @@ def test_audit_event_has_metadata_but_no_sql(ctx: AppContext) -> None:
     assert event.row_count == out.row_count and event.duration_ms is not None
     assert event.question == "Realization in APAC for Q3 2025?"
     text = json.dumps(event.model_dump(mode="json")).upper()
-    assert "SELECT" not in text and "FROM DEALS" not in text and "CTEFORGE:" not in text
+    assert "SELECT" not in text and "FROM DEALS" not in text and "QUERYSTONE:" not in text
 
 
 # ── input errors ─────────────────────────────────────────────────────────────────────
@@ -537,8 +539,8 @@ def test_no_default_issue_when_every_changeable_variable_is_given(ctx: AppContex
 def test_final_select_over_raw_tables_needs_check_and_run(ctx: AppContext) -> None:
     """Regression (security review): a token with compile_and_run but not check_and_run
     could run any SQL through the final `select`."""
-    from cteforge.domain.access import Tool
-    from cteforge.domain.errors import PermissionDeniedError
+    from querystone.domain.access import Tool
+    from querystone.domain.errors import PermissionDeniedError
 
     add(ctx, rr_verified())
     narrow = AGENT.model_copy(update={"tools": frozenset({Tool.SEARCH, Tool.COMPILE_AND_RUN})})

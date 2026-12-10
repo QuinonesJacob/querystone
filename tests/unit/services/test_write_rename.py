@@ -12,27 +12,27 @@ from typing import Any
 import pytest
 import yaml
 
-from cteforge.domain.audit import AuditKind
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import (
+from querystone.domain.audit import AuditKind
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import (
     CodecError,
     NotFoundError,
     PermissionDeniedError,
     PolicyError,
     StaleVersionError,
 )
-from cteforge.domain.issues import IssueCode
-from cteforge.domain.models import DefinitionState, TeamMode
-from cteforge.domain.proposals import ProposalKind, ProposalStatus
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services import describe, review
-from cteforge.services.context import AppConfig, AppContext, open_context, set_team_mode
-from cteforge.services.library_io import export_library, import_library
-from cteforge.services.propose import propose_definition, rename_definition, revise_definition
-from cteforge.services.revalidate import revalidate
-from cteforge.services.run import compile_and_run
-from cteforge.services.search import search
+from querystone.domain.issues import IssueCode
+from querystone.domain.models import DefinitionState, TeamMode
+from querystone.domain.proposals import ProposalKind, ProposalStatus
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services import describe, review
+from querystone.services.context import AppConfig, AppContext, open_context, set_team_mode
+from querystone.services.library_io import export_library, import_library
+from querystone.services.propose import propose_definition, rename_definition, revise_definition
+from querystone.services.revalidate import revalidate
+from querystone.services.run import compile_and_run
+from querystone.services.search import search
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 FIXED = dt.datetime(2026, 11, 16, 9, 30, tzinfo=dt.UTC)
@@ -117,7 +117,7 @@ def test_references_list_composed_definitions_and_pending_proposals(library: App
     assert [(p.proposal_id, p.relation) for p in refs.proposals] == [
         (pending.proposal.id, "target")
     ]
-    assert refs.former_ids == [] and "outside cteforge" in refs.outside_warning
+    assert refs.former_ids == [] and "outside Querystone" in refs.outside_warning
     with pytest.raises(NotFoundError, match="'nope' does not exist"):
         describe.definition_references(ctx, ALICE, "nope")
 

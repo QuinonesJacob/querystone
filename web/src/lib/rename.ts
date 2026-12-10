@@ -21,7 +21,7 @@ export function checkRename(currentId: string, newId: string, confirm: string): 
   return { ready: Boolean(id) && idError === null && confirm === id, idError };
 }
 
-/** How many things inside cteforge name the ID (composed definitions using it, proposals). */
+/** How many things inside Querystone name the ID (composed definitions using it, proposals). */
 export function referenceCount(refs: DefinitionReferences | undefined | null): number {
   if (!refs) return 0;
   return refs.used_by.length + refs.proposals.length;

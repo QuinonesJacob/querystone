@@ -13,10 +13,10 @@ from types import ModuleType
 
 import pytest
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.warehouse.redshift import (
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.warehouse.redshift import (
     BEGIN_READ_ONLY_SQL,
     CURRENT_SCHEMA_SQL,
     STATEMENT_TIMEOUT_SQL,
@@ -128,7 +128,7 @@ def rs_profile(**kwargs) -> WarehouseProfile:
     base = {
         "name": "rs",
         "dialect": Dialect.REDSHIFT,
-        "options": {"host": HOST, "port": 5439, "database": "analytics", "user": "cteforge_ro"},
+        "options": {"host": HOST, "port": 5439, "database": "analytics", "user": "querystone_ro"},
         "secrets_env": {"password": "RS_PASSWORD"},
     }
     return WarehouseProfile(**(base | kwargs))
@@ -151,7 +151,7 @@ def test_connect_kwargs_secret_from_env_and_autocommit_on(rs):
 
 def test_missing_driver_gives_install_hint(monkeypatch):
     monkeypatch.setitem(sys.modules, "redshift_connector", None)
-    with pytest.raises(WarehouseError, match=r"cteforge\[redshift\]"):
+    with pytest.raises(WarehouseError, match=r"querystone\[redshift\]"):
         RedshiftWarehouse(rs_profile())
 
 
@@ -199,14 +199,14 @@ def test_missing_env_var_names_the_var_only(rs, monkeypatch):
 
 def test_connect_error_is_scrubbed(rs):
     rs.connect_error = server_error(
-        f'password authentication failed for user "cteforge_ro" at {HOST}:5439 ({SECRET})',
+        f'password authentication failed for user "querystone_ro" at {HOST}:5439 ({SECRET})',
         code="28000",
     )
     with pytest.raises(WarehouseError) as err:
         RedshiftWarehouse(rs_profile())
     message = str(err.value)
     assert message.startswith("Could not connect to Redshift: password authentication failed")
-    for leaked in (SECRET, HOST, "cteforge_ro", SERVER_PATH, "padb", "5439"):
+    for leaked in (SECRET, HOST, "querystone_ro", SERVER_PATH, "padb", "5439"):
         assert leaked not in message
 
 
@@ -396,8 +396,8 @@ def test_close_and_dialect(rs):
 
 
 def test_connections_yml_redshift_profile_opens_this_connector(rs):
-    from cteforge.files.connections import profiles_from_yaml
-    from cteforge.services.connections import open_profile
+    from querystone.files.connections import profiles_from_yaml
+    from querystone.services.connections import open_profile
 
     (profile,) = profiles_from_yaml(
         "profiles:\n  wh:\n    dialect: redshift\n"

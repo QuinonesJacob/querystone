@@ -8,12 +8,12 @@ from decimal import Decimal
 
 import pytest
 
-from cteforge.domain.audit import AuditEvent, AuditKind, AuditOutcome
-from cteforge.domain.errors import AuditError, WarehouseError
-from cteforge.domain.models import TrustLabel
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services._audit import build_event, error_summary, record, sql_sha256
-from cteforge.services.context import AppConfig, AppContext, open_context
+from querystone.domain.audit import AuditEvent, AuditKind, AuditOutcome
+from querystone.domain.errors import AuditError, WarehouseError
+from querystone.domain.models import TrustLabel
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services._audit import build_event, error_summary, record, sql_sha256
+from querystone.services.context import AppConfig, AppContext, open_context
 
 FIXED = dt.datetime(2026, 11, 16, 10, 0, tzinfo=dt.UTC)
 SQL = "SELECT * FROM deals WHERE region = 'EMEA-secret-value'"
@@ -118,7 +118,7 @@ def test_fail_open_logs_class_only_and_returns_none(
     ctx: AppContext, caplog: pytest.LogCaptureFixture
 ) -> None:
     ctx.audit = BrokenAudit(RuntimeError(f"boom {SQL}"))  # type: ignore[assignment]
-    with caplog.at_level(logging.WARNING, logger="cteforge.services._audit"):
+    with caplog.at_level(logging.WARNING, logger="querystone.services._audit"):
         assert record(ctx, AGENT, AuditKind.SEARCH, fail_closed=False, sql=SQL) is None
     assert "RuntimeError" in caplog.text
     assert "EMEA-secret-value" not in caplog.text
@@ -138,13 +138,13 @@ def test_events_name_the_calling_token_by_id_and_prefix_only(ctx: AppContext) ->
         role=UserRole.VIEWER,
         kind=ActorKind.AGENT,
         token_id="tok-1",
-        token_prefix="cfg_pat_abcd",
+        token_prefix="qs_pat_abcde",
     )
     event = build_event(ctx, caller, AuditKind.SEARCH, extra={"op": "list_library"})
     assert event.extra == {
         "op": "list_library",
         "token_id": "tok-1",
-        "token_prefix": "cfg_pat_abcd",
+        "token_prefix": "qs_pat_abcde",
     }
     no_token = build_event(ctx, caller.model_copy(update={"token_id": None}), AuditKind.SEARCH)
     assert no_token.extra == {}
@@ -157,8 +157,8 @@ def test_every_use_case_is_classified_read_run_write_or_unaudited() -> None:
     import inspect
     import pkgutil
 
-    import cteforge.services as services
-    from cteforge.services import _audit
+    import querystone.services as services
+    from querystone.services import _audit
 
     support = {"context", "connections", "auth", "cards", "import_query", "render_definition"}
     classes = [
@@ -171,7 +171,7 @@ def test_every_use_case_is_classified_read_run_write_or_unaudited() -> None:
     for info in pkgutil.iter_modules(services.__path__):
         if info.name.startswith("_") or info.name in support:
             continue
-        module = importlib.import_module(f"cteforge.services.{info.name}")
+        module = importlib.import_module(f"querystone.services.{info.name}")
         for name, fn in inspect.getmembers(module, inspect.isfunction):
             if fn.__module__ != module.__name__ or name.startswith("_"):
                 continue
@@ -187,7 +187,7 @@ def test_every_use_case_is_classified_read_run_write_or_unaudited() -> None:
 
 
 def test_successful_reads_are_logged_only_through_mcp(ctx: AppContext) -> None:
-    from cteforge.services._audit import is_read, surface
+    from querystone.services._audit import is_read, surface
 
     assert is_read(AuditKind.SEARCH, {"op": "list_library"}) and is_read(AuditKind.PARSE_QUERY, {})
     assert not is_read(AuditKind.COMPILE_AND_RUN, {"op": "compile_and_run"})

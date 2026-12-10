@@ -86,7 +86,7 @@ export function TokenList({ tokens, label, busy = null, onRevoke, currentPrefix,
   );
 }
 
-/** "created by token cfg_pat_abcd…": revoking that token revokes this one too. */
+/** "created by token qs_pat_abcde…": revoking that token revokes this one too. */
 function ParentNote({ tokens, parentId }: { tokens: TokenCard[]; parentId: string }) {
   const parent = tokens.find((t) => t.id === parentId);
   const label = parent ? (parent.prefix ? `${parent.prefix}…` : parent.name) : "another token";

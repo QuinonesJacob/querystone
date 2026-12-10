@@ -11,17 +11,17 @@ from pathlib import Path
 
 from sqlalchemy import create_engine, insert, update
 
-from cteforge.domain.audit import AuditKind
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.models import DefinitionState, TrustLabel
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.files.definitions import load_definition
-from cteforge.services import _upgrade
-from cteforge.services.context import AppConfig, open_context
-from cteforge.services.run import compile_and_run
-from cteforge.store import Store
-from cteforge.store import tables as t
+from querystone.domain.audit import AuditKind
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.models import DefinitionState, TrustLabel
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.files.definitions import load_definition
+from querystone.services import _upgrade
+from querystone.services.context import AppConfig, open_context
+from querystone.services.run import compile_and_run
+from querystone.store import Store
+from querystone.store import tables as t
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 NOW = dt.datetime(2026, 11, 1, tzinfo=dt.UTC)
@@ -73,7 +73,7 @@ def test_migration_is_audited_and_the_migrated_recipe_runs(
     profile = WarehouseProfile(name="demo", dialect=Dialect.DUCKDB, options={"path": str(wh)})
     with open_context(AppConfig(db_url=url), profiles=[profile]) as ctx:
         (event,) = ctx.audit.list_events(kind=AuditKind.ADMIN)
-        assert event.actor == "cteforge" and event.extra["op"] == "migrate_adr_0026"
+        assert event.actor == "querystone" and event.extra["op"] == "migrate_adr_0026"
         assert event.definitions == ["apac_rr@1"]
         assert ctx.store.migration_notes() is None
         # Re-mined once: the definition's edges are known, with their sources.
@@ -93,7 +93,7 @@ def test_migration_is_audited_and_the_migrated_recipe_runs(
 def test_join_map_of_an_earlier_rule_version_is_re_mined(tmp_path: Path) -> None:
     """Edges stored as known under the earlier rule (every mined edge) are recomputed on
     open: an edge mined only from an agent's auto-applied definition stops being known."""
-    from cteforge.domain.models import Definition, JoinEdge, JoinKey
+    from querystone.domain.models import Definition, JoinEdge, JoinKey
 
     url = f"sqlite:///{tmp_path / 'lib.db'}"
     with open_context(AppConfig(db_url=url)) as ctx:

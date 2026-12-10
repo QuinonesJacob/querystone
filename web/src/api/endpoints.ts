@@ -1,4 +1,4 @@
-// One function per route (src/cteforge/api/CLAUDE.md). All under /api/v1.
+// One function per route (src/querystone/api/CLAUDE.md). All under /api/v1.
 import { request } from "./client";
 import type {
   AuditEvent,
@@ -69,7 +69,7 @@ export const getDefinition = (id: string, version?: number, opts: Opts & { inclu
   });
 export const getDefinitionHistory = (id: string, opts: Opts = {}) =>
   request<DefinitionVersionInfo[]>("GET", `/definitions/${enc(id)}/history`, opts);
-/** Everything inside cteforge that uses the ID (ADR 0024): shown before a rename. */
+/** Everything inside Querystone that uses the ID (ADR 0024): shown before a rename. */
 export const getDefinitionReferences = (id: string, opts: Opts = {}) =>
   request<DefinitionReferences>("GET", `/definitions/${enc(id)}/references`, opts);
 export const verifyDefinition = (id: string, version: number) =>

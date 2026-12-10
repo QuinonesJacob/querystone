@@ -9,9 +9,9 @@ from typing import Any
 
 from sqlalchemy import event
 
-from cteforge.domain.errors import StaleVersionError, StoreError
-from cteforge.domain.models import Definition, JoinEdge, JoinKey
-from cteforge.store import Store
+from querystone.domain.errors import StaleVersionError, StoreError
+from querystone.domain.models import Definition, JoinEdge, JoinKey
+from querystone.store import Store
 
 THREADS = 8
 

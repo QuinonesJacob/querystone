@@ -10,22 +10,22 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.codec import AnnotationFile, annotations_from_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import EmbeddingError
-from cteforge.domain.models import Definition
-from cteforge.embedding.base import ModelStatus
-from cteforge.embedding.fastembed_model import FastEmbedEmbedder
-from cteforge.parsing.analyze import analyze
-from cteforge.services import context as context_module
-from cteforge.templating.template import apply_annotations
+from querystone.domain.codec import AnnotationFile, annotations_from_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import EmbeddingError
+from querystone.domain.models import Definition
+from querystone.embedding.base import ModelStatus
+from querystone.embedding.fastembed_model import FastEmbedEmbedder
+from querystone.parsing.analyze import analyze
+from querystone.services import context as context_module
+from querystone.templating.template import apply_annotations
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
 
 # Tests never download or load the real embedding model (ADR 0023). Subprocesses inherit
-# these; the e2e tests also set CTEFORGE_SEARCH_EMBEDDINGS=off for the servers they start.
-os.environ["CTEFORGE_SEARCH_EMBEDDINGS"] = "off"
+# these; the e2e tests also set QUERYSTONE_SEARCH_EMBEDDINGS=off for the servers they start.
+os.environ["QUERYSTONE_SEARCH_EMBEDDINGS"] = "off"
 os.environ["HF_HUB_OFFLINE"] = "1"
 
 
@@ -120,7 +120,7 @@ class FakeEmbedder:
 def mcp_surface() -> Iterator[None]:
     """Calls in the test come through MCP, where reads are logged too (ADR 0029; outside
     MCP a successful read is not written to the audit log)."""
-    from cteforge.services._audit import surface
+    from querystone.services._audit import surface
 
     with surface("mcp"):
         yield
@@ -157,7 +157,7 @@ def warehouse_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.fixture(scope="session")
 def warehouse(warehouse_path: Path):
-    from cteforge.warehouse.duckdb import DuckDBWarehouse
+    from querystone.warehouse.duckdb import DuckDBWarehouse
 
     wh = DuckDBWarehouse(warehouse_path)
     yield wh

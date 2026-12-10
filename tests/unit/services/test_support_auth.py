@@ -7,13 +7,13 @@ from collections.abc import Iterator
 import pytest
 from pydantic import SecretStr
 
-from cteforge.domain.access import Role, TokenInfo, Tool, ToolMode
-from cteforge.domain.audit import AuditOutcome
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import PermissionDeniedError
-from cteforge.domain.models import Definition, DefinitionState
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.services.auth import (
+from querystone.domain.access import Role, TokenInfo, Tool, ToolMode
+from querystone.domain.audit import AuditOutcome
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import PermissionDeniedError
+from querystone.domain.models import Definition, DefinitionState
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.services.auth import (
     LAST_USED_INTERVAL,
     authenticate,
     hash_token,
@@ -26,7 +26,7 @@ from cteforge.services.auth import (
     stdio_user,
     user_tools,
 )
-from cteforge.services.context import AppConfig, AppContext, AuthMode, open_context
+from querystone.services.context import AppConfig, AppContext, AuthMode, open_context
 
 FIXED = dt.datetime(2026, 11, 16, 9, 30, tzinfo=dt.UTC)
 
@@ -105,7 +105,7 @@ def test_hash_token_is_sha256_hex() -> None:
 def test_new_token_is_a_prefixed_random_pat() -> None:
     tokens = {new_token() for _ in range(20)}
     assert len(tokens) == 20
-    assert all(t.startswith("cfg_pat_") and len(t) == len("cfg_pat_") + 43 for t in tokens)
+    assert all(t.startswith("qs_pat_") and len(t) == len("qs_pat_") + 43 for t in tokens)
 
 
 def test_authenticate_maps_token_to_user_with_its_tools(ctx: AppContext) -> None:
@@ -149,7 +149,7 @@ def test_custom_role_tools_and_verify_for_agents(ctx: AppContext) -> None:
     assert agent.tools == {Tool.SEARCH}  # verify ignored for agents outside admin
 
 
-@pytest.mark.parametrize("token", [None, "", "wrong-token", "cfg_pat_" + "x" * 43, "x" * 10_000])
+@pytest.mark.parametrize("token", [None, "", "wrong-token", "qs_pat_" + "x" * 43, "x" * 10_000])
 def test_authenticate_failures_are_generic(ctx: AppContext, token: str | None) -> None:
     add(ctx, _user(UserRole.ADMIN, name="admin"))
     with pytest.raises(PermissionDeniedError) as info:
@@ -229,7 +229,7 @@ def test_deactivated_local_user_is_refused(ctx: AppContext) -> None:
         local_user(ctx)
 
 
-def test_stdio_user_prefers_cteforge_token() -> None:
+def test_stdio_user_prefers_querystone_token() -> None:
     with open_context(AppConfig(db_url="sqlite://", user="nobody")) as c:
         token = add(
             c, _user(UserRole.ADMIN, name="root"), mode=ToolMode.ONLY, include={Tool.SEARCH}
@@ -238,15 +238,15 @@ def test_stdio_user_prefers_cteforge_token() -> None:
         user = stdio_user(c)
         assert user.name == "root" and user.tools == {Tool.SEARCH}
         assert token not in repr(c.config)  # SecretStr: never printed
-        c.config = c.config.model_copy(update={"token": SecretStr("cfg_pat_bad")})
+        c.config = c.config.model_copy(update={"token": SecretStr("qs_pat_bad")})
         with pytest.raises(PermissionDeniedError, match="Invalid or missing token"):
             stdio_user(c)
 
 
-def test_cteforge_token_is_read_from_the_environment() -> None:
-    config = AppConfig.from_env({"CTEFORGE_TOKEN": "cfg_pat_secret"})
-    assert config.token is not None and config.token.get_secret_value() == "cfg_pat_secret"
-    assert "cfg_pat_secret" not in repr(config)
+def test_querystone_token_is_read_from_the_environment() -> None:
+    config = AppConfig.from_env({"QUERYSTONE_TOKEN": "qs_pat_secret"})
+    assert config.token is not None and config.token.get_secret_value() == "qs_pat_secret"
+    assert "qs_pat_secret" not in repr(config)
     assert AppConfig.from_env({}).token is None
 
 
@@ -313,7 +313,7 @@ def test_non_admin_agent_cannot_approve_changes_to_verified() -> None:
 
 
 def test_local_user_is_not_created_in_a_store_with_users(ctx: AppContext) -> None:
-    """Regression: any unknown CTEFORGE_USER became a HUMAN ADMIN even in a team store."""
+    """Regression: any unknown QUERYSTONE_USER became a HUMAN ADMIN even in a team store."""
     ctx.store.add_user(_user(UserRole.VIEWER, name="alice"))
     with pytest.raises(PermissionDeniedError, match="does not exist"):
         local_user(ctx)
@@ -357,4 +357,4 @@ def test_user_tools_and_refuse_tool_audit(ctx: AppContext) -> None:
         "token_id": bot.token_id,  # the calling token (ADR 0029), never its value
         "token_prefix": bot.token_prefix,
     }
-    assert bot.token_prefix is not None and bot.token_prefix.startswith("cfg_pat_")
+    assert bot.token_prefix is not None and bot.token_prefix.startswith("qs_pat_")

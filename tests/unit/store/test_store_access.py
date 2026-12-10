@@ -22,11 +22,11 @@ from sqlalchemy import (
     update,
 )
 
-from cteforge.domain.access import BUILTIN_ROLES, Role, TokenInfo, Tool, ToolMode
-from cteforge.domain.errors import StoreError
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.store import Store
-from cteforge.store import tables as t
+from querystone.domain.access import BUILTIN_ROLES, Role, TokenInfo, Tool, ToolMode
+from querystone.domain.errors import StoreError
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.store import Store
+from querystone.store import tables as t
 
 T0 = dt.datetime(2026, 11, 16, 9, 0, tzinfo=dt.UTC)
 
@@ -36,7 +36,7 @@ def token(id: str, user: str = "ann", **extra: object) -> TokenInfo:
         "id": id,
         "user_name": user,
         "name": f"token {id}",
-        "prefix": "cfg_pat_abcd",
+        "prefix": "qs_pat_abcde",
         "created_at": T0,
         "created_by": user,
     }
@@ -197,7 +197,7 @@ def test_new_users_get_a_random_legacy_hash_that_matches_no_token(store: Store) 
 
 
 def _v1_database(path: Path, users: list[tuple[str, str, str, str]]) -> str:
-    """A database as cteforge with STORE_SCHEMA_VERSION 1 wrote it: users with one token
+    """A database as Querystone with STORE_SCHEMA_VERSION 1 wrote it: users with one token
     hash each, no active column, no roles/tokens tables."""
     url = f"sqlite:///{path}"
     engine = create_engine(url)

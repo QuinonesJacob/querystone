@@ -18,7 +18,7 @@ export function App() {
   if (status === "loading")
     return (
       <div className="boot">
-        <Loading label="Connecting to cteforge…" />
+        <Loading label="Connecting to Querystone…" />
       </div>
     );
   if (status === "signedOut")

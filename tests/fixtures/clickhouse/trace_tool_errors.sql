@@ -1,6 +1,6 @@
 -- Tool-call error rate per tool and day for traces of the chosen models (synthetic
 -- agent-trace schema: traces -> turns -> tool_calls). Trusted ClickHouse query used by
--- cteforge's tests (ADR 0025).
+-- Querystone's tests (ADR 0025).
 SELECT
   toStartOfDay(tc.called_at) AS period,
   tc.tool_name AS tool,

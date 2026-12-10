@@ -74,7 +74,7 @@ Status: accepted · 2026-11-17 · implemented 2026-11-18 (see "as built" below) 
   `relationship`, `traps`, notes, and whether a person confirmed it.
 - `propose_join` (write) takes `action`:
   - `annotate` — relationship (`one_to_one` · `one_to_many` · `many_to_one` ·
-    `many_to_many`), traps, notes on an existing edge. cteforge checks a relationship
+    `many_to_many`), traps, notes on an existing edge. Querystone checks a relationship
     claim against the warehouse (`COUNT(*)` vs `COUNT(DISTINCT key)` on each side) and
     stores the evidence with the proposal.
   - `add` — an edge no definition contains. An agent-added edge **never auto-applies**
@@ -191,13 +191,13 @@ import does, from a file).
 latest version → a composed definition v1 (same id when free and not a former id, else
 `<id>_recipe`, `_recipe_2`, …), llm_annotated, or verified with `verified_by` = the
 approver of the proposal that produced that verified recipe version (no such record →
-llm_annotated), authored by that proposal's author (else `cteforge`); pending `new_recipe`
-proposals → withdrawn by `cteforge` with a comment; `list_recipes` / `propose_recipe`
+llm_annotated), authored by that proposal's author (else `querystone`); pending `new_recipe`
+proposals → withdrawn by `querystone` with a comment; `list_recipes` / `propose_recipe`
 stripped from every role's allowed/defaults and every token's include/exclude; join edges
 lose `state`, and `added_by` / `confirmed_by` come from their approved join proposals. The
 recipe tables are kept (read only by the migration). The store cannot write the audit
 log (another adapter), so it leaves a note in `settings`; `services/_upgrade.py` writes
-it as one `admin` event (`op=migrate_adr_0026`, actor `cteforge`) when a context opens,
+it as one `admin` event (`op=migrate_adr_0026`, actor `querystone`) when a context opens,
 fail closed, then clears it, and re-mines the join map once per database. ProposalKind
 `new_recipe` and IssueCode `recipe_invalid` stay as values so stored history loads;
 nothing creates them.
@@ -214,5 +214,5 @@ the author of version 1 (kind from the users table) or of the proposal.
 resolve to now, fixed and open variables, the full compiled SQL), `used_by` and `joins`
 ("joins to": edges touching its tables). `DefinitionReferences.recipes` became `used_by`.
 `check_and_run`'s `matches_definition` hint skips composed definitions. The demo
-(`cteforge demo`) adds one composed definition proposed by the agent. MCP has 15 tools
+(`querystone demo`) adds one composed definition proposed by the agent. MCP has 15 tools
 (ADR 0027's review and admin tools included).

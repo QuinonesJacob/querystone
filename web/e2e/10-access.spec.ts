@@ -9,7 +9,7 @@ async function revealedToken(page: Page): Promise<string> {
   const value = page.getByLabel("Token", { exact: true });
   await expect(value).toBeVisible();
   const token = (await value.textContent())?.trim() ?? "";
-  expect(token).toMatch(/^cfg_pat_[A-Za-z0-9_-]{43}$/);
+  expect(token).toMatch(/^qs_pat_[A-Za-z0-9_-]{43}$/);
   await expect(page.getByRole("button", { name: "Copy token" })).toBeVisible();
   return token;
 }

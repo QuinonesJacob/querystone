@@ -10,9 +10,9 @@ from pathlib import Path
 
 from sqlalchemy import create_engine, insert, select, update
 
-from cteforge.domain.access import Role, TokenInfo, Tool
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.models import (
+from querystone.domain.access import Role, TokenInfo, Tool
+from querystone.domain.dialects import Dialect
+from querystone.domain.models import (
     Composition,
     Definition,
     DefinitionRef,
@@ -20,11 +20,11 @@ from cteforge.domain.models import (
     JoinEdge,
     JoinKey,
 )
-from cteforge.domain.proposals import Proposal, ProposalKind, ProposalStatus
-from cteforge.domain.users import ActorKind, User
-from cteforge.store import Store
-from cteforge.store import tables as t
-from cteforge.store.store import MIGRATION_NOTES_SETTING
+from querystone.domain.proposals import Proposal, ProposalKind, ProposalStatus
+from querystone.domain.users import ActorKind, User
+from querystone.store import Store
+from querystone.store import tables as t
+from querystone.store.store import MIGRATION_NOTES_SETTING
 
 NOW = dt.datetime(2026, 11, 1, 12, 0, tzinfo=dt.UTC)
 
@@ -166,7 +166,7 @@ def _proposal(id: str, kind: ProposalKind, target: str, status: ProposalStatus, 
 
 
 def _v2_database(path: Path, make_def) -> str:
-    """A database as cteforge with STORE_SCHEMA_VERSION 2 left it: recipes, recipe
+    """A database as Querystone with STORE_SCHEMA_VERSION 2 left it: recipes, recipe
     proposals, roles/tokens listing the recipe tools, edges with `state`."""
     url = f"sqlite:///{path}"
     s = Store(url)
@@ -179,7 +179,7 @@ def _v2_database(path: Path, make_def) -> str:
             id="tok1",
             user_name="ann",
             name="cli",
-            prefix="cfg_pat_abcd",
+            prefix="qs_pat_abcde",
             created_at=NOW,
             created_by="ann",
         ),

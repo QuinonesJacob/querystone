@@ -6,17 +6,17 @@ Status: accepted · 2026-11-17
 The ID (slug) is filled in from the title on import. A permanent ID is too restrictive:
 names drift, and an ID agents don't find is a sign it should change. But other things
 point at an ID: recipes, compositions, pending proposals, the audit log, and references
-outside cteforge (agent instructions, scripts) that cteforge can't see.
+outside Querystone (agent instructions, scripts) that Querystone can't see.
 
 ## Decision
 - **On import** the ID is filled in from the title and locked; "Edit ID" unlocks it.
 - **After creation** the ID can be renamed by a deliberate action. Before it applies, the
-  person sees every place inside cteforge that uses the ID (recipes, pending proposals,
-  joins/compositions that name it) and a warning that references outside cteforge
+  person sees every place inside Querystone that uses the ID (recipes, pending proposals,
+  joins/compositions that name it) and a warning that references outside Querystone
   (agent prompts, scripts) will stop working; they confirm by typing the new ID.
 - A rename is a proposal like any other change: on a verified definition it needs approval
   (four-eyes, ADR 0018). Agents may propose renames; a person approves.
-- On apply, references inside cteforge (recipes, pending proposals) are updated to the new
+- On apply, references inside Querystone (recipes, pending proposals) are updated to the new
   ID in the same transaction; the audit log keeps history under the old ID and records the
   rename.
 - **No silent alias.** The old ID stops working as an ID, but:
@@ -39,7 +39,7 @@ outside cteforge (agent instructions, scripts) that cteforge can't see.
   applies; it can never be approved "with verify" (nothing to verify). Agents propose
   through `revise_definition(new_id=...)` (MCP; nothing else may change in that call), so
   the tool count stays 12. HTTP: `POST /proposals/definitions/{id}/rename`; CLI
-  `cteforge rename OLD NEW`.
+  `querystone rename OLD NEW`.
 - **No new version.** A rename changes the name, not the definition: version numbers,
   states, verification, authors and change notes stay as they are. A version bump would
   have made every pinned recipe and pending revision stale, and (as a metadata-only

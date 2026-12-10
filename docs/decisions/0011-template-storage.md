@@ -31,4 +31,4 @@ Store templates as SQL text in the definition's source dialect, with named place
 - ClickHouse (2026-11-17, ADR 0025): placeholders are written as typed query parameters,
   `{period__start: Date}`; sqlglot writes an untyped one as `{x: }`, which does not parse
   back. The type is informational; trusted ClickHouse SQL that already contains query
-  parameters is refused, so every placeholder in a ClickHouse template is cteforge's.
+  parameters is refused, so every placeholder in a ClickHouse template is Querystone's.

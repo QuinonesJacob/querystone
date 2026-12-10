@@ -6,12 +6,12 @@ import duckdb
 import pytest
 from sqlglot import exp
 
-from cteforge.compose import ComposedQuery, Part, compose
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import RenderError
-from cteforge.domain.issues import IssueCode
-from cteforge.domain.models import Definition
-from cteforge.parsing.analyze import parse
+from querystone.compose import ComposedQuery, Part, compose
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import RenderError
+from querystone.domain.issues import IssueCode
+from querystone.domain.models import Definition
+from querystone.parsing.analyze import parse
 
 
 def definition(

@@ -35,11 +35,11 @@ export function SignInPage() {
           <span className="brand-mark" aria-hidden="true">
             <Icon name="brand" size={16} strokeWidth={2.4} />
           </span>
-          cteforge
+          Querystone
         </div>
         <h1 id="signin-title">Sign in</h1>
         <p className="muted">
-          Paste the API token an admin created for you (<code>cteforge user add</code> or Settings). It stays in this
+          Paste the API token an admin created for you (<code>querystone user add</code> or Settings). It stays in this
           browser tab only.
         </p>
         <Field label="API token" htmlFor="token" error={error}>
@@ -62,7 +62,7 @@ export function SignInPage() {
           </button>
         </div>
         <p className="muted small mt">
-          Running locally with <code>CTEFORGE_AUTH=off</code>? You'll be signed in automatically as the local admin.
+          Running locally with <code>QUERYSTONE_AUTH=off</code>? You'll be signed in automatically as the local admin.
         </p>
       </form>
     </main>

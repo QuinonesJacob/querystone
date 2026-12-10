@@ -5,12 +5,12 @@ from types import ModuleType
 
 import pytest
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.warehouse.databricks import DatabricksWarehouse
-from cteforge.warehouse.postgres import STATEMENT_TIMEOUT_SQL, PostgresWarehouse
-from cteforge.warehouse.snowflake import SnowflakeWarehouse
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.warehouse.databricks import DatabricksWarehouse
+from querystone.warehouse.postgres import STATEMENT_TIMEOUT_SQL, PostgresWarehouse
+from querystone.warehouse.snowflake import SnowflakeWarehouse
 
 SECRET = "hunter2-very-secret"
 
@@ -287,7 +287,7 @@ def test_postgres_close(pg):
 )
 def test_missing_driver_gives_install_hint(monkeypatch, module, cls, extra):
     monkeypatch.setitem(sys.modules, module, None)
-    with pytest.raises(WarehouseError, match=rf"cteforge\[{extra}\]"):
+    with pytest.raises(WarehouseError, match=rf"querystone\[{extra}\]"):
         cls(pg_profile(secrets_env={}))
 
 
@@ -305,7 +305,7 @@ def sf_profile(**kwargs) -> WarehouseProfile:
     base = {
         "name": "sf",
         "dialect": Dialect.SNOWFLAKE,
-        "options": {"account": "acme-xy123", "user": "CTEFORGE", "role": "CTEFORGE_RO"},
+        "options": {"account": "acme-xy123", "user": "QUERYSTONE", "role": "QUERYSTONE_RO"},
         "secrets_env": {"password": "SF_PASSWORD"},
     }
     return WarehouseProfile(**(base | kwargs))
@@ -316,8 +316,8 @@ def test_snowflake_connect_kwargs_and_secret(sf):
     kwargs = sf.connections[0].kwargs
     assert kwargs == {
         "account": "acme-xy123",
-        "user": "CTEFORGE",
-        "role": "CTEFORGE_RO",
+        "user": "QUERYSTONE",
+        "role": "QUERYSTONE_RO",
         "password": SECRET,
         "session_parameters": {"STATEMENT_TIMEOUT_IN_SECONDS": 60},  # profile default
     }

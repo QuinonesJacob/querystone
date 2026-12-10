@@ -3,8 +3,8 @@ from decimal import Decimal
 
 import pytest
 
-from cteforge.domain.errors import VariableValueError
-from cteforge.domain.variables import (
+from querystone.domain.errors import VariableValueError
+from querystone.domain.variables import (
     DateRangeValue,
     VariableType,
     placeholder_name,

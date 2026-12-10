@@ -10,14 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.errors import EmbeddingError, PermissionDeniedError, PolicyError
-from cteforge.domain.models import Definition, DefinitionState, TeamMode
-from cteforge.domain.search import SearchVector, document_sha256
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.files.definitions import load_definition
-from cteforge.services import _meaning, describe, search_index
-from cteforge.services.context import AppConfig, AppContext, open_context, set_team_mode
-from cteforge.services.search import RRF_K, search
+from querystone.domain.errors import EmbeddingError, PermissionDeniedError, PolicyError
+from querystone.domain.models import Definition, DefinitionState, TeamMode
+from querystone.domain.search import SearchVector, document_sha256
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.files.definitions import load_definition
+from querystone.services import _meaning, describe, search_index
+from querystone.services.context import AppConfig, AppContext, open_context, set_team_mode
+from querystone.services.search import RRF_K, search
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 AGENT = User(name="claude-agent", role=UserRole.VIEWER, kind=ActorKind.AGENT)

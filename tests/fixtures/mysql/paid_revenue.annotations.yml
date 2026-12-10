@@ -1,5 +1,5 @@
 # Annotations for paid_revenue.sql (MySQL, ADR 0028). Literal and grain IDs come from:
-# cteforge parse (QueryAnalysis.literals / .grains) with dialect mysql.
+# querystone parse (QueryAnalysis.literals / .grains) with dialect mysql.
 id: paid_revenue_by_channel
 title: Paid revenue by sales channel
 meaning: >-

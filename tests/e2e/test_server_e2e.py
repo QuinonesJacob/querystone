@@ -1,6 +1,6 @@
-"""The product end to end, as a user runs it: `cteforge demo`, then `cteforge serve` as a
+"""The product end to end, as a user runs it: `querystone demo`, then `querystone serve` as a
 real process, then the built GUI, the HTTP API (with a four-eyes review), MCP over
-streamable HTTP at /mcp with the agent's token, and MCP over stdio (`cteforge mcp`).
+streamable HTTP at /mcp with the agent's token, and MCP over stdio (`querystone mcp`).
 
 Needs `uv` and a built GUI (`npm run build` in web/); skipped otherwise.
 """
@@ -50,7 +50,7 @@ def anyio_backend() -> str:
 @dataclass
 class Demo:
     directory: Path
-    env: dict[str, str]  # Process env with the demo's CTEFORGE_* variables.
+    env: dict[str, str]  # Process env with the demo's QUERYSTONE_* variables.
     admin_token: str
     agent_token: str
 
@@ -70,7 +70,7 @@ class Server:
 
 def _cli(*args: str) -> list[str]:
     assert UV is not None
-    return [UV, "run", "--frozen", "--project", str(ROOT), "cteforge", *args]
+    return [UV, "run", "--frozen", "--project", str(ROOT), "querystone", *args]
 
 
 def _env_sh(path: Path) -> dict[str, str]:
@@ -86,8 +86,8 @@ def _env_sh(path: Path) -> dict[str, str]:
 @pytest.fixture(scope="module")
 def demo(tmp_path_factory: pytest.TempPathFactory) -> Demo:
     directory = tmp_path_factory.mktemp("e2e") / "demo"
-    base_env = {k: v for k, v in os.environ.items() if not k.startswith("CTEFORGE_")}
-    base_env["CTEFORGE_SEARCH_EMBEDDINGS"] = "off"  # Tests never download the model.
+    base_env = {k: v for k, v in os.environ.items() if not k.startswith("QUERYSTONE_")}
+    base_env["QUERYSTONE_SEARCH_EMBEDDINGS"] = "off"  # Tests never download the model.
     done = subprocess.run(
         _cli("demo", str(directory)),
         env=base_env,
@@ -106,7 +106,7 @@ def demo(tmp_path_factory: pytest.TempPathFactory) -> Demo:
     env_sh = (directory / "env.sh").read_text()
     assert admin.group(1) not in env_sh and agent.group(1) not in env_sh
     env = base_env | _env_sh(directory / "env.sh")
-    assert env["CTEFORGE_USER"] == "admin" and env["CTEFORGE_DEFAULT_PROFILE"] == "demo"
+    assert env["QUERYSTONE_USER"] == "admin" and env["QUERYSTONE_DEFAULT_PROFILE"] == "demo"
     return Demo(directory, env, admin.group(1), agent.group(1))
 
 
@@ -363,7 +363,7 @@ async def test_mcp_over_stdio_as_the_agent(demo: Demo) -> None:
     params = StdioServerParameters(
         command=command,
         args=args,
-        env=demo.env | {"CTEFORGE_USER": "claude-agent"},
+        env=demo.env | {"QUERYSTONE_USER": "claude-agent"},
         cwd=str(demo.directory),
     )
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
@@ -381,7 +381,7 @@ async def test_mcp_over_stdio_as_the_agent(demo: Demo) -> None:
 @pytest.mark.anyio
 async def test_a_narrow_token_sees_and_runs_only_its_tools(server: Server, demo: Demo) -> None:
     """ADR 0027: a human admin mints a search-only token for the agent; MCP over HTTP and
-    stdio (CTEFORGE_TOKEN) show only `search`, and the HTTP API refuses the rest too."""
+    stdio (QUERYSTONE_TOKEN) show only `search`, and the HTTP API refuses the rest too."""
     minted = server.api(
         "POST",
         "/users/claude-agent/tokens",
@@ -390,7 +390,7 @@ async def test_a_narrow_token_sees_and_runs_only_its_tools(server: Server, demo:
     )
     assert minted.status_code == 201, minted.text
     narrow = minted.json()["token"]
-    assert narrow.startswith("cfg_pat_")
+    assert narrow.startswith("qs_pat_")
     denied = server.api("POST", "/check", narrow, {"sql": "SELECT 1", "run": False})
     assert denied.status_code == 403
     headers = {"Authorization": f"Bearer {narrow}"}
@@ -410,7 +410,7 @@ async def test_a_narrow_token_sees_and_runs_only_its_tools(server: Server, demo:
     params = StdioServerParameters(
         command=command,
         args=args,
-        env=demo.env | {"CTEFORGE_USER": "admin", "CTEFORGE_TOKEN": narrow},
+        env=demo.env | {"QUERYSTONE_USER": "admin", "QUERYSTONE_TOKEN": narrow},
         cwd=str(demo.directory),
     )
     async with stdio_client(params) as (read, write), ClientSession(read, write) as session:

@@ -9,16 +9,16 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.codec import annotations_from_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import AnnotationError, RenderError, VariableValueError
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import Annotation, Definition
-from cteforge.domain.variables import Grain, Role, VariableType
-from cteforge.parsing.analyze import analyze, find_grains, generate, parse
-from cteforge.templating.render import render, render_tree
-from cteforge.templating.roundtrip import roundtrip_check
-from cteforge.templating.template import apply_annotations
+from querystone.domain.codec import annotations_from_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import AnnotationError, RenderError, VariableValueError
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import Annotation, Definition
+from querystone.domain.variables import Grain, Role, VariableType
+from querystone.parsing.analyze import analyze, find_grains, generate, parse
+from querystone.templating.render import render, render_tree
+from querystone.templating.roundtrip import roundtrip_check
+from querystone.templating.template import apply_annotations
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "examples"
 SCHEMA = {"orders": {"id": "INTEGER", "created_at": "TIMESTAMP", "day": "DATE"}}

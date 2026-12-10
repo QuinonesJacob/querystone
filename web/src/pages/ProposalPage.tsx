@@ -134,12 +134,12 @@ export function ProposalPage() {
                 No new version: every version, composed definition and pending proposal that uses the ID moves to the new one. The
                 old ID stays searchable; looking it up fails with an error naming the new ID.
               </p>
-              <h3 className="small">Used inside cteforge when proposed</h3>
+              <h3 className="small">Used inside Querystone when proposed</h3>
               {rename.refs ? <ReferencesList refs={rename.refs} /> : <p className="muted small">Not recorded.</p>}
               <div className="callout callout-warn" role="note">
                 <p className="small">
                   {rename.refs?.outside_warning ||
-                    "References outside cteforge (agent instructions, scripts) stop working."}
+                    "References outside Querystone (agent instructions, scripts) stop working."}
                 </p>
               </div>
             </section>

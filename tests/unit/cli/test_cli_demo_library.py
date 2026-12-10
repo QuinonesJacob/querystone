@@ -14,16 +14,16 @@ import yaml
 from click.testing import Result
 from typer.testing import CliRunner
 
-from cteforge.cli.main import app
+from querystone.cli.main import app
 
 Invoke = Callable[..., Result]
 BLANK_ENV = dict.fromkeys(
     [
-        "CTEFORGE_DB_URL",
-        "CTEFORGE_CONNECTIONS",
-        "CTEFORGE_DEFAULT_PROFILE",
-        "CTEFORGE_AUTH",
-        "CTEFORGE_USER",
+        "QUERYSTONE_DB_URL",
+        "QUERYSTONE_CONNECTIONS",
+        "QUERYSTONE_DEFAULT_PROFILE",
+        "QUERYSTONE_AUTH",
+        "QUERYSTONE_USER",
     ],
     "",
 )
@@ -40,17 +40,17 @@ COMPOSED_ID = "realization_with_booked"
 def test_demo_sets_up_a_working_product(demo_run):
     directory, result = demo_run
     out = result.output
-    for name in ("cteforge.db", "warehouse.duckdb", "connections.yml", "env.sh"):
+    for name in ("querystone.db", "warehouse.duckdb", "connections.yml", "env.sh"):
         assert (directory / name).is_file(), name
     for id_ in EXAMPLE_IDS:
         assert f"{id_}: auto-applied ({id_} v1 llm_annotated)" in out
     assert "admin token (admin" in out and "agent token (claude-agent" in out
-    assert "cteforge serve" in out
+    assert "querystone serve" in out
     snippet = json.loads(out[out.index('{\n  "mcpServers"') :])
-    server = snippet["mcpServers"]["cteforge"]
-    assert server["command"] == "uv" and server["args"][-2:] == ["cteforge", "mcp"]
-    assert server["env"]["CTEFORGE_USER"] == "claude-agent"
-    assert server["env"]["CTEFORGE_CONNECTIONS"] == str(directory / "connections.yml")
+    server = snippet["mcpServers"]["querystone"]
+    assert server["command"] == "uv" and server["args"][-2:] == ["querystone", "mcp"]
+    assert server["env"]["QUERYSTONE_USER"] == "claude-agent"
+    assert server["env"]["QUERYSTONE_CONNECTIONS"] == str(directory / "connections.yml")
     profiles = yaml.safe_load((directory / "connections.yml").read_text())["profiles"]
     assert profiles["demo"]["dialect"] == "duckdb"
 
@@ -63,8 +63,8 @@ def test_demo_env_file_has_no_tokens_and_quotes_values(demo_run):
         for line in env_text.splitlines()
         if line.startswith("export ")
     )
-    assert exports["CTEFORGE_USER"] == "admin"
-    assert exports["CTEFORGE_DEFAULT_PROFILE"] == "demo"
+    assert exports["QUERYSTONE_USER"] == "admin"
+    assert exports["QUERYSTONE_DEFAULT_PROFILE"] == "demo"
     token_line = next(line for line in result.output.splitlines() if "admin token" in line)
     assert token_line.rsplit(" ", 1)[-1] not in env_text
 
@@ -126,7 +126,7 @@ def test_run_compile_only_with_select(demo_cli: Invoke):
         "--compile-only",
     )
     assert result.exit_code == 0, result.output
-    assert "WITH" in result.output and "cteforge" in result.output  # tagged SQL shown
+    assert "WITH" in result.output and "querystone" in result.output  # tagged SQL shown
 
 
 BY_REGION = (
@@ -286,7 +286,7 @@ def test_references_and_rename(fresh_demo: Invoke):
     # and the old id then fails naming the new one.
     refs = fresh_demo("references", "realization_rate")
     assert refs.exit_code == 0, refs.output
-    assert "realization_rate v1" in refs.stdout and "outside cteforge" in refs.stdout
+    assert "realization_rate v1" in refs.stdout and "outside Querystone" in refs.stdout
     # The demo's composed definition uses it (ADR 0026: "used by").
     assert "USED BY" in refs.stdout and COMPOSED_ID in refs.stdout
     as_json = json.loads(fresh_demo("references", "realization_rate", "--json").stdout)

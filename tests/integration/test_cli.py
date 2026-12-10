@@ -4,7 +4,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from cteforge.cli.main import app
+from querystone.cli.main import app
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 RR_SQL = str(EXAMPLES / "queries" / "realization_rate.sql")

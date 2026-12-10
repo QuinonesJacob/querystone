@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type ThemeChoice = "system" | "light" | "dark";
-const KEY = "cteforge.theme";
+const KEY = "querystone.theme";
 
 function readChoice(): ThemeChoice {
   try {

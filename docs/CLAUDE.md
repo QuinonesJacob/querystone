@@ -3,7 +3,7 @@
 Design doc and decision records. Project root: ../CLAUDE.md
 
 ## What belongs here (authoritative)
-- `DESIGN.md` — the single design document (what cteforge is and why).
+- `DESIGN.md` — the single design document (what Querystone is and why).
 - `decisions/NNNN-slug.md` — one ADR per decision: Status, Context, Decision, Consequences.
 
 If something does not clearly fit one of the above, it does not belong here.

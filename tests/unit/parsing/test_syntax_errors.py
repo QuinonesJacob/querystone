@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import SqlParseError
-from cteforge.parsing.analyze import parse
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import SqlParseError
+from querystone.parsing.analyze import parse
 
 SF = Dialect.SNOWFLAKE
 

@@ -20,7 +20,7 @@ interface Props {
 }
 
 /**
- * Edit tab → Rename ID (ADR 0024): everything inside cteforge that uses the ID, a warning
+ * Edit tab → Rename ID (ADR 0024): everything inside Querystone that uses the ID, a warning
  * about references outside it, the new ID typed twice. Submitting proposes the rename
  * (POST /proposals/definitions/{id}/rename): applied at once in open mode on a definition
  * that is not verified, otherwise it waits for approval.
@@ -90,7 +90,7 @@ export function RenameIdPanel({ def, onRenamed }: Props) {
         Agents and composed definitions call this definition by <code>{def.id}</code>. If agents don't find it under that name, a
         clearer ID helps. Renaming keeps every version, its state and its history.
       </p>
-      <h3 className="small">Used inside cteforge{refs.data ? ` (${count})` : ""}</h3>
+      <h3 className="small">Used inside Querystone{refs.data ? ` (${count})` : ""}</h3>
       {refs.loading && !refs.data ? (
         <Loading label="Loading references…" />
       ) : refs.error ? (
@@ -102,7 +102,7 @@ export function RenameIdPanel({ def, onRenamed }: Props) {
         </>
       ) : null}
       <div className="callout callout-warn" role="note">
-        <p className="callout-title">References outside cteforge will break</p>
+        <p className="callout-title">References outside Querystone will break</p>
         <p className="small">
           {refs.data?.outside_warning ||
             "Agent instructions, prompts and scripts that use the old ID stop working. A lookup of the old ID fails with an error naming the new ID; there is no alias."}{" "}

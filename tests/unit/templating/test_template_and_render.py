@@ -1,14 +1,14 @@
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import AnnotationError, RenderError, VariableValueError
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import Annotation, LiteralForm
-from cteforge.domain.variables import RangeShape, Role, VariableType
-from cteforge.parsing.analyze import analyze
-from cteforge.templating.render import render
-from cteforge.templating.roundtrip import roundtrip_check
-from cteforge.templating.template import apply_annotations
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import AnnotationError, RenderError, VariableValueError
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import Annotation, LiteralForm
+from querystone.domain.variables import RangeShape, Role, VariableType
+from querystone.parsing.analyze import analyze
+from querystone.templating.render import render
+from querystone.templating.roundtrip import roundtrip_check
+from querystone.templating.template import apply_annotations
 
 D = Dialect.DUCKDB
 
@@ -195,7 +195,7 @@ def test_bare_literals_stay_bare():
             )
         ],
     )
-    from cteforge.domain.models import Definition
+    from querystone.domain.models import Definition
 
     d = Definition(
         id="x",
@@ -235,7 +235,7 @@ def test_template_roundtrips_in_every_source_dialect(dialect):
             ),
         ],
     )
-    from cteforge.domain.models import Definition
+    from querystone.domain.models import Definition
 
     d = Definition(
         id="x",
@@ -277,7 +277,7 @@ def test_redshift_native_literals_render_and_round_trip():
     ]
     annotated = apply_annotations(sql, rs, analyze(sql, rs, schema), annotations)
     assert [i for i in annotated.issues if i.severity is Severity.ERROR] == []
-    from cteforge.domain.models import Definition
+    from querystone.domain.models import Definition
 
     d = Definition(
         id="x",

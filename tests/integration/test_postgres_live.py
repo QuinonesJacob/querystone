@@ -1,16 +1,16 @@
 """The Postgres connector and the whole import → run flow against a REAL Postgres server
 (opt-in; ADR 0020). Runs in CI against a postgres service container.
 
-Skipped unless CTEFORGE_TEST_POSTGRES_URL is set. No server is started by the tests.
+Skipped unless QUERYSTONE_TEST_POSTGRES_URL is set. No server is started by the tests.
 
-1. Prepare the server once, as an administrator (database `cteforge_test` with a copy of the
-   synthetic example warehouse and a role `cteforge_ro` with SELECT only; see
+1. Prepare the server once, as an administrator (database `querystone_test` with a copy of the
+   synthetic example warehouse and a role `querystone_ro` with SELECT only; see
    tests/fixtures/postgres/live_setup.py):
 
-       export CTEFORGE_TEST_POSTGRES_URL=postgresql://localhost:5432
-       export CTEFORGE_TEST_POSTGRES_ADMIN_USER=postgres
-       export CTEFORGE_TEST_POSTGRES_ADMIN_PASSWORD=...
-       export CTEFORGE_TEST_POSTGRES_PASSWORD=...                  # for cteforge_ro
+       export QUERYSTONE_TEST_POSTGRES_URL=postgresql://localhost:5432
+       export QUERYSTONE_TEST_POSTGRES_ADMIN_USER=postgres
+       export QUERYSTONE_TEST_POSTGRES_ADMIN_PASSWORD=...
+       export QUERYSTONE_TEST_POSTGRES_PASSWORD=...                  # for querystone_ro
        uv sync --extra postgres
        uv run python examples/seed_warehouse.py
        uv run python tests/fixtures/postgres/live_setup.py
@@ -38,16 +38,16 @@ import duckdb
 import pytest
 import yaml
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.domain.models import DefinitionState
-from cteforge.domain.users import User, UserRole
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.domain.models import DefinitionState
+from querystone.domain.users import User, UserRole
 
-URL = os.environ.get("CTEFORGE_TEST_POSTGRES_URL")
-PASSWORD_VAR = "CTEFORGE_TEST_POSTGRES_PASSWORD"
+URL = os.environ.get("QUERYSTONE_TEST_POSTGRES_URL")
+PASSWORD_VAR = "QUERYSTONE_TEST_POSTGRES_PASSWORD"
 pytestmark = pytest.mark.skipif(
-    not URL, reason="set CTEFORGE_TEST_POSTGRES_URL to run the live Postgres tests"
+    not URL, reason="set QUERYSTONE_TEST_POSTGRES_URL to run the live Postgres tests"
 )
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 SQL = (EXAMPLES / "queries" / "realization_rate.sql").read_text()
@@ -63,8 +63,8 @@ def profile(**overrides) -> WarehouseProfile:
     options = {
         "host": parsed.hostname or "localhost",
         "port": parsed.port or 5432,
-        "dbname": "cteforge_test",
-        "user": os.environ.get("CTEFORGE_TEST_POSTGRES_USER", "cteforge_ro"),
+        "dbname": "querystone_test",
+        "user": os.environ.get("QUERYSTONE_TEST_POSTGRES_USER", "querystone_ro"),
     } | overrides.pop("options", {})
     base = {
         "name": "pg_live",
@@ -78,7 +78,7 @@ def profile(**overrides) -> WarehouseProfile:
 
 def connect(**overrides):
     pytest.importorskip("psycopg")
-    from cteforge.warehouse.postgres import PostgresWarehouse
+    from querystone.warehouse.postgres import PostgresWarehouse
 
     return PostgresWarehouse(profile(**overrides))
 
@@ -103,7 +103,7 @@ def test_column_types(wh):
     assert types["amount"] == "numeric"
     assert types["status"] == "character varying"
     assert wh.column_types("public.deals") == types
-    assert wh.column_types("cteforge_test.public.deals") == types
+    assert wh.column_types("querystone_test.public.deals") == types
     assert wh.column_types("no_such_table") == {}
 
 
@@ -198,12 +198,12 @@ def _normalized(rows):
 
 
 def test_definition_same_query_back_and_equal_to_duckdb(wh):
-    from cteforge.domain.codec import annotations_from_yaml
-    from cteforge.domain.models import Definition
-    from cteforge.parsing.analyze import analyze, referenced_tables
-    from cteforge.templating.render import render
-    from cteforge.templating.roundtrip import roundtrip_check
-    from cteforge.templating.template import apply_annotations
+    from querystone.domain.codec import annotations_from_yaml
+    from querystone.domain.models import Definition
+    from querystone.parsing.analyze import analyze, referenced_tables
+    from querystone.templating.render import render
+    from querystone.templating.roundtrip import roundtrip_check
+    from querystone.templating.template import apply_annotations
 
     schema = {t: wh.column_types(t) for t in referenced_tables(SQL, PG)}
     meta = annotations_from_yaml(
@@ -230,7 +230,7 @@ def test_definition_same_query_back_and_equal_to_duckdb(wh):
 
 @pytest.fixture
 def ctx(tmp_path):
-    from cteforge.services.context import AppConfig, open_context
+    from querystone.services.context import AppConfig, open_context
 
     with open_context(
         AppConfig(db_url=f"sqlite:///{tmp_path / 'store.db'}"), profiles=[profile()]
@@ -240,8 +240,8 @@ def ctx(tmp_path):
 
 def test_services_import_checks_and_compile_and_run_on_postgres(ctx):
     pytest.importorskip("psycopg")
-    from cteforge.services.propose import propose_definition
-    from cteforge.services.run import compile_and_run
+    from querystone.services.propose import propose_definition
+    from querystone.services.run import compile_and_run
 
     alice = User(name="alice", role=UserRole.CONTRIBUTOR)
     out = propose_definition(
@@ -273,4 +273,4 @@ def test_services_import_checks_and_compile_and_run_on_postgres(ctx):
     assert {row[1] for row in result.rows} == {"APAC"}
     quarters = {row[0] for row in result.rows}
     assert quarters == {"2026-01-01T00:00:00", "2026-04-01T00:00:00"}  # JSON-safe rows
-    assert "/* cteforge: realization_rate_by_grain v1" in result.sql
+    assert "/* querystone: realization_rate_by_grain v1" in result.sql

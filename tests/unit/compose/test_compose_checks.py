@@ -5,10 +5,10 @@ from __future__ import annotations
 import duckdb
 import pytest
 
-from cteforge.compose import JoinUse, Part, compose
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import Definition
+from querystone.compose import JoinUse, Part, compose
+from querystone.domain.dialects import Dialect
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import Definition
 
 
 def part(

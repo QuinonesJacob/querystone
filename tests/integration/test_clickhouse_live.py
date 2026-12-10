@@ -1,16 +1,16 @@
 """The ClickHouse connector against a REAL ClickHouse server (opt-in; ADR 0025).
 
-Skipped unless CTEFORGE_TEST_CLICKHOUSE_URL is set. No server is started by the tests:
+Skipped unless QUERYSTONE_TEST_CLICKHOUSE_URL is set. No server is started by the tests:
 point them at one you run (a local server or a test instance — never production).
 
 1. Prepare the server once, as an administrator (creates database `agent_traces` with a
-   synthetic trace dataset, settings profile `cteforge_ro_profile` and user `cteforge_ro`
+   synthetic trace dataset, settings profile `querystone_ro_profile` and user `querystone_ro`
    with SELECT only; see tests/fixtures/clickhouse/live_setup.py):
 
-       export CTEFORGE_TEST_CLICKHOUSE_URL=http://localhost:8123   # or https://host:8443
-       export CTEFORGE_TEST_CLICKHOUSE_ADMIN_USER=default
-       export CTEFORGE_TEST_CLICKHOUSE_ADMIN_PASSWORD=...
-       export CTEFORGE_TEST_CLICKHOUSE_PASSWORD=...                 # for cteforge_ro
+       export QUERYSTONE_TEST_CLICKHOUSE_URL=http://localhost:8123   # or https://host:8443
+       export QUERYSTONE_TEST_CLICKHOUSE_ADMIN_USER=default
+       export QUERYSTONE_TEST_CLICKHOUSE_ADMIN_PASSWORD=...
+       export QUERYSTONE_TEST_CLICKHOUSE_PASSWORD=...                 # for querystone_ro
        uv sync --extra clickhouse
        uv run python tests/fixtures/clickhouse/live_setup.py
 
@@ -18,8 +18,8 @@ point them at one you run (a local server or a test instance — never productio
 
        uv run pytest tests/integration/test_clickhouse_live.py -v
 
-   Optional: CTEFORGE_TEST_CLICKHOUSE_USER (default cteforge_ro),
-   CTEFORGE_TEST_CLICKHOUSE_VERIFY=0 for a self-signed TLS certificate.
+   Optional: QUERYSTONE_TEST_CLICKHOUSE_USER (default querystone_ro),
+   QUERYSTONE_TEST_CLICKHOUSE_VERIFY=0 for a self-signed TLS certificate.
 
 Covers: column types, EXPLAIN, run with a row limit, readonly refusal of writes / DDL /
 settings escapes, multi-statement refusal, timeout, scan guards, error scrubbing, the
@@ -36,21 +36,21 @@ from urllib.parse import urlparse
 
 import pytest
 
-from cteforge.domain.codec import annotations_from_yaml
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.domain.issues import Severity
-from cteforge.domain.models import Definition
-from cteforge.parsing.analyze import analyze, referenced_tables
-from cteforge.templating.render import render
-from cteforge.templating.roundtrip import roundtrip_check
-from cteforge.templating.template import apply_annotations
+from querystone.domain.codec import annotations_from_yaml
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.domain.issues import Severity
+from querystone.domain.models import Definition
+from querystone.parsing.analyze import analyze, referenced_tables
+from querystone.templating.render import render
+from querystone.templating.roundtrip import roundtrip_check
+from querystone.templating.template import apply_annotations
 
-URL = os.environ.get("CTEFORGE_TEST_CLICKHOUSE_URL")
-PASSWORD_VAR = "CTEFORGE_TEST_CLICKHOUSE_PASSWORD"
+URL = os.environ.get("QUERYSTONE_TEST_CLICKHOUSE_URL")
+PASSWORD_VAR = "QUERYSTONE_TEST_CLICKHOUSE_PASSWORD"
 pytestmark = pytest.mark.skipif(
-    not URL, reason="set CTEFORGE_TEST_CLICKHOUSE_URL to run the live ClickHouse tests"
+    not URL, reason="set QUERYSTONE_TEST_CLICKHOUSE_URL to run the live ClickHouse tests"
 )
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "clickhouse"
 CH = Dialect.CLICKHOUSE
@@ -68,9 +68,9 @@ def profile(**overrides) -> WarehouseProfile:
         "port": parsed.port or (8443 if parsed.scheme == "https" else 8123),
         "secure": parsed.scheme == "https",
         "database": "agent_traces",
-        "user": os.environ.get("CTEFORGE_TEST_CLICKHOUSE_USER", "cteforge_ro"),
+        "user": os.environ.get("QUERYSTONE_TEST_CLICKHOUSE_USER", "querystone_ro"),
     }
-    if os.environ.get("CTEFORGE_TEST_CLICKHOUSE_VERIFY") == "0":
+    if os.environ.get("QUERYSTONE_TEST_CLICKHOUSE_VERIFY") == "0":
         options["verify"] = False
     options |= overrides.pop("options", {})
     base = {
@@ -85,7 +85,7 @@ def profile(**overrides) -> WarehouseProfile:
 
 def connect(**overrides):
     pytest.importorskip("clickhouse_connect")
-    from cteforge.warehouse.clickhouse import ClickHouseWarehouse
+    from querystone.warehouse.clickhouse import ClickHouseWarehouse
 
     return ClickHouseWarehouse(profile(**overrides))
 
@@ -211,7 +211,7 @@ def test_scan_guards(guard, pattern):
 
 def test_wrong_password_error_is_scrubbed(monkeypatch):
     monkeypatch.setenv(PASSWORD_VAR, "definitely-not-the-password-1234")
-    user = os.environ.get("CTEFORGE_TEST_CLICKHOUSE_USER", "cteforge_ro")
+    user = os.environ.get("QUERYSTONE_TEST_CLICKHOUSE_USER", "querystone_ro")
     host = urlparse(URL or "").hostname or ""
     with pytest.raises(WarehouseError) as info:
         connect()

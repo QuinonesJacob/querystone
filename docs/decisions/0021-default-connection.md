@@ -10,7 +10,7 @@ than one warehouse (e.g. Postgres + Redshift).
 
 ## Decision
 - **Default connection** is a team setting, changed only by admins (GUI Settings, API,
-  CLI). Resolution: the admin's setting (store) → `CTEFORGE_DEFAULT_PROFILE` → the only
+  CLI). Resolution: the admin's setting (store) → `QUERYSTONE_DEFAULT_PROFILE` → the only
   profile, if exactly one → none.
 - **The dialect follows the connection.** When `parse_query` / `propose_definition` get no
   dialect: explicit argument → the chosen profile's dialect (the profile passed, else the
@@ -19,7 +19,7 @@ than one warehouse (e.g. Postgres + Redshift).
   dropdown stays). A dialect that differs from the connection keeps the ADR 0013 addendum
   behaviour: `dialect_mismatch` warning, checks on transpiled SQL, lower trust.
 - The per-user default dialect (account preference, `user_preferences` table,
-  `PUT /me/preferences`, `cteforge user dialect`) is removed; it was never released.
+  `PUT /me/preferences`, `querystone user dialect`) is removed; it was never released.
 - Each definition keeps its own profile; running it always goes to that connection.
   Definitions on different connections can't be combined into one query (separate
   databases); the agent runs them separately.

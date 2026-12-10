@@ -2,14 +2,14 @@
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import RenderError
-from cteforge.domain.models import Annotation, Definition, LiteralForm, VariableSlot, VariableSpec
-from cteforge.domain.variables import Role, VariableType
-from cteforge.parsing.analyze import analyze
-from cteforge.templating.literals import cast_type
-from cteforge.templating.render import render
-from cteforge.templating.template import apply_annotations
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import RenderError
+from querystone.domain.models import Annotation, Definition, LiteralForm, VariableSlot, VariableSpec
+from querystone.domain.variables import Role, VariableType
+from querystone.parsing.analyze import analyze
+from querystone.templating.literals import cast_type
+from querystone.templating.render import render
+from querystone.templating.template import apply_annotations
 
 PG, RS, SF, BQ, DB, DUCK = (
     Dialect.POSTGRES,

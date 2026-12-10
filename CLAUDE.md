@@ -1,4 +1,4 @@
-# cteforge
+# Querystone
 
 Open-source server (MCP + GUI) that turns a team's trusted SQL into a library agents can
 search, reuse, change safely, and build on. Trusted SQL keeps its logic exactly (formatting is normalized);
@@ -28,20 +28,20 @@ Enforced by import-linter contracts in `pyproject.toml` (`uv run lint-imports`).
 
 ## Directory map
 - `docs/` — design doc + ADRs (docs/CLAUDE.md)
-- `src/cteforge/domain/` — pure models, variable types, definition file codec
-- `src/cteforge/parsing/` — sqlglot analysis of SQL; warehouse-type mapping
-- `src/cteforge/templating/` — annotations → template, render, round-trip check
-- `src/cteforge/compose/` — (M2) combine definitions
-- `src/cteforge/trust/` — (M2) trust-label policy
-- `src/cteforge/warehouse/` — HARDENED connectors
-- `src/cteforge/files/` — definition files on disk
-- `src/cteforge/store/` — (M3) database repositories
-- `src/cteforge/audit/` — (M3) audit log, SQL tag
-- `src/cteforge/embedding/` — embedding model for meaning search (fastembed; ADR 0023)
-- `src/cteforge/services/` — use-cases
-- `src/cteforge/cli/` — Typer CLI
-- `src/cteforge/mcp/` — (M4) MCP server
-- `src/cteforge/api/` — (M5) HTTP API
+- `src/querystone/domain/` — pure models, variable types, definition file codec
+- `src/querystone/parsing/` — sqlglot analysis of SQL; warehouse-type mapping
+- `src/querystone/templating/` — annotations → template, render, round-trip check
+- `src/querystone/compose/` — (M2) combine definitions
+- `src/querystone/trust/` — (M2) trust-label policy
+- `src/querystone/warehouse/` — HARDENED connectors
+- `src/querystone/files/` — definition files on disk
+- `src/querystone/store/` — (M3) database repositories
+- `src/querystone/audit/` — (M3) audit log, SQL tag
+- `src/querystone/embedding/` — embedding model for meaning search (fastembed; ADR 0023)
+- `src/querystone/services/` — use-cases
+- `src/querystone/cli/` — Typer CLI
+- `src/querystone/mcp/` — (M4) MCP server
+- `src/querystone/api/` — (M5) HTTP API
 - `web/` — (M5) GUI
 - `examples/` — synthetic DuckDB warehouse, sample queries and definitions
 - `tests/` — unit, integration, golden snapshots
@@ -59,7 +59,7 @@ Each has its own CLAUDE.md. Read it before adding files there.
   `domain/access.py`; policy (effective tools, who may do what) → `trust/approval.py`;
   every use-case checks one tool with `services/auth.require`. Outside trust/'s
   admin-role rules for agents, never check a role name for a permission.
-- Errors → subclasses of `CteforgeError` in `domain/errors.py`.
+- Errors → subclasses of `QuerystoneError` in `domain/errors.py`.
 - Warehouse connections → `warehouse/` only. Services receive a `Warehouse` protocol object.
 - Embedding model → `embedding/` only (the only importer of fastembed). Search document
   text → `domain/search.py`; vectors → store `search_vectors`; similarity and fusion →
@@ -80,9 +80,9 @@ Each has its own CLAUDE.md. Read it before adding files there.
 - `uv run ruff check . && uv run ruff format --check .` — lint
 - `cd web && npm run typecheck && npm test && npm run build` — GUI checks and build
 - `uv run python examples/seed_warehouse.py` — build `examples/warehouse.duckdb`
-- `uv run cteforge demo [DIR]` then `source DIR/env.sh && uv run cteforge serve` — local
-  product (GUI + API on :8765, MCP at /mcp); `uv run cteforge mcp` — MCP over stdio
-- `uv run cteforge --help` — CLI
+- `uv run querystone demo [DIR]` then `source DIR/env.sh && uv run querystone serve` — local
+  product (GUI + API on :8765, MCP at /mcp); `uv run querystone mcp` — MCP over stdio
+- `uv run querystone --help` — CLI
 - CI: `.github/workflows/ci.yml` — lint, tests, GUI + browser e2e, and the live connector
   tests against Postgres / ClickHouse / MySQL service containers (`live-databases` job)
 

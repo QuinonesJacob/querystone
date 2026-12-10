@@ -6,10 +6,10 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import WarehouseError
-from cteforge.warehouse.bigquery import DEFAULT_MAXIMUM_BYTES_BILLED, BigQueryWarehouse
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import WarehouseError
+from querystone.warehouse.bigquery import DEFAULT_MAXIMUM_BYTES_BILLED, BigQueryWarehouse
 
 PRIVATE_KEY = "-----BEGIN PRIVATE KEY-----MIIEsecretkeymaterial"
 
@@ -258,7 +258,7 @@ def test_close_and_dialect(bq):
 
 def test_missing_driver_gives_install_hint(monkeypatch):
     monkeypatch.setitem(sys.modules, "google.cloud.bigquery", None)
-    with pytest.raises(WarehouseError, match=r"cteforge\[bigquery\]"):
+    with pytest.raises(WarehouseError, match=r"querystone\[bigquery\]"):
         BigQueryWarehouse(profile())
 
 

@@ -16,10 +16,10 @@ test("rename a definition used by a composed definition: references, typed confi
   await signIn(page, tokens.admin, `/definitions/${OLD}?tab=edit`);
   const panel = page.getByRole("region", { name: "Rename ID" });
   await expect(panel.getByRole("heading", { name: "Rename ID" })).toBeVisible();
-  // Everything inside cteforge that uses the ID, grouped by kind, and the outside warning.
+  // Everything inside Querystone that uses the ID, grouped by kind, and the outside warning.
   await expect(panel.getByText(/^\d+ composed definitions?$/)).toBeVisible();
   await expect(panel.getByRole("link", { name: "realization_with_booked" })).toBeVisible();
-  await expect(panel.getByRole("note")).toContainText("References outside cteforge will break");
+  await expect(panel.getByRole("note")).toContainText("References outside Querystone will break");
 
   const rename = panel.getByRole("button", { name: /^Rename/ });
   await expect(rename).toBeDisabled();

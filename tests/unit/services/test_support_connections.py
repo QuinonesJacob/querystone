@@ -5,11 +5,11 @@ from typing import Any
 
 import pytest
 
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import CodecError, NotFoundError, PolicyError, WarehouseError
-from cteforge.files.connections import load_profiles, profiles_from_yaml
-from cteforge.services.connections import (
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import CodecError, NotFoundError, PolicyError, WarehouseError
+from querystone.files.connections import load_profiles, profiles_from_yaml
+from querystone.services.connections import (
     OPENERS,
     WarehouseRegistry,
     open_profile,
@@ -252,7 +252,7 @@ def test_registry_team_default_comes_first_and_falls_back_when_gone() -> None:
 def test_empty_registry_gives_clear_policy_error() -> None:
     reg, _ = _registry()
     assert reg.names() == [] and reg.summaries() == []
-    with pytest.raises(PolicyError, match="CTEFORGE_CONNECTIONS"):
+    with pytest.raises(PolicyError, match="QUERYSTONE_CONNECTIONS"):
         reg.get()
 
 
@@ -341,7 +341,7 @@ def test_open_profile_missing_driver_names_install_command(monkeypatch: pytest.M
         return real(name, *args, **kwargs)
 
     monkeypatch.setattr(importlib, "import_module", fake_import)
-    with pytest.raises(WarehouseError, match=r"cteforge\[postgres\]"):
+    with pytest.raises(WarehouseError, match=r"querystone\[postgres\]"):
         open_profile(_profile("pg"))
 
 
@@ -390,7 +390,7 @@ def test_a_long_query_makes_other_callers_fail_fast_not_queue() -> None:
     import threading
     import time
 
-    from cteforge.services.connections import SerializedWarehouse
+    from querystone.services.connections import SerializedWarehouse
 
     slow = _SlowWarehouse()
     wh = SerializedWarehouse(slow, busy_timeout=0.05, close_timeout=0.05)  # type: ignore[arg-type]

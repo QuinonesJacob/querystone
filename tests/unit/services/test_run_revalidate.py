@@ -7,17 +7,17 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.audit import AuditKind, AuditOutcome
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import NotFoundError, PermissionDeniedError
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import Definition, DefinitionState
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.files.definitions import load_definition
-from cteforge.services._library import annotation_file
-from cteforge.services.context import AppConfig, AppContext, open_context
-from cteforge.services.revalidate import revalidate
+from querystone.domain.audit import AuditKind, AuditOutcome
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import NotFoundError, PermissionDeniedError
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import Definition, DefinitionState
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.files.definitions import load_definition
+from querystone.services._library import annotation_file
+from querystone.services.context import AppConfig, AppContext, open_context
+from querystone.services.revalidate import revalidate
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "examples"

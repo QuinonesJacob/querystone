@@ -1,11 +1,11 @@
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import SqlParseError
-from cteforge.domain.models import LiteralForm
-from cteforge.domain.variables import RangeShape, VariableType
-from cteforge.parsing.analyze import analyze, referenced_tables
-from cteforge.parsing.types import compatible_variable_types
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import SqlParseError
+from querystone.domain.models import LiteralForm
+from querystone.domain.variables import RangeShape, VariableType
+from querystone.parsing.analyze import analyze, referenced_tables
+from querystone.parsing.types import compatible_variable_types
 
 D = Dialect.DUCKDB
 

@@ -1,5 +1,5 @@
 # What a person (or an LLM via propose_definition) says about the trusted query.
-# Literal IDs come from: cteforge parse examples/queries/realization_rate.sql
+# Literal IDs come from: querystone parse examples/queries/realization_rate.sql
 id: realization_rate
 title: Realization Rate (monthly, by region)
 meaning: Share of booked revenue on won deals that has been collected as paid invoices.

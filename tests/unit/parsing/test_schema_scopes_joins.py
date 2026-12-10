@@ -1,7 +1,7 @@
 """Schema lookups, scope naming, IN-list groups and joins."""
 
-from cteforge.domain.dialects import Dialect
-from cteforge.parsing.analyze import analyze, find_literals, parse, referenced_tables
+from querystone.domain.dialects import Dialect
+from querystone.parsing.analyze import analyze, find_literals, parse, referenced_tables
 
 D = Dialect.DUCKDB
 

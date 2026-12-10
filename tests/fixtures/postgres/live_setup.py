@@ -2,17 +2,17 @@
 
 Run once per server, as an administrator (NOT as the read-only role):
 
-    export CTEFORGE_TEST_POSTGRES_URL=postgresql://localhost:5432   # host/port only
-    export CTEFORGE_TEST_POSTGRES_ADMIN_USER=postgres
-    export CTEFORGE_TEST_POSTGRES_ADMIN_PASSWORD=...
-    export CTEFORGE_TEST_POSTGRES_PASSWORD=...                      # chosen for cteforge_ro
+    export QUERYSTONE_TEST_POSTGRES_URL=postgresql://localhost:5432   # host/port only
+    export QUERYSTONE_TEST_POSTGRES_ADMIN_USER=postgres
+    export QUERYSTONE_TEST_POSTGRES_ADMIN_PASSWORD=...
+    export QUERYSTONE_TEST_POSTGRES_PASSWORD=...                      # chosen for querystone_ro
     uv sync --extra postgres
-    uv run python examples/seed_warehouse.py                        # examples/warehouse.duckdb
+    uv run python examples/seed_warehouse.py                          # examples/warehouse.duckdb
     uv run python tests/fixtures/postgres/live_setup.py
 
-It (re)creates database `cteforge_test` holding a copy of the synthetic example warehouse
+It (re)creates database `querystone_test` holding a copy of the synthetic example warehouse
 (`accounts`, `deals`, `invoices` from examples/warehouse.duckdb, same types) and a role
-`cteforge_ro` with LOGIN, CONNECT on the database, USAGE on schema public and SELECT on its
+`querystone_ro` with LOGIN, CONNECT on the database, USAGE on schema public and SELECT on its
 tables only — the setup the README recommends for real deployments.
 
 Synthetic data only. Values are sent as bound parameters; identifiers and the password use
@@ -26,8 +26,8 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-DATABASE = "cteforge_test"
-ROLE = "cteforge_ro"
+DATABASE = "querystone_test"
+ROLE = "querystone_ro"
 WAREHOUSE = Path(__file__).resolve().parents[3] / "examples" / "warehouse.duckdb"
 TABLES = {
     "accounts": "account_id INTEGER, name VARCHAR, region VARCHAR",
@@ -50,14 +50,14 @@ def main() -> None:
     import psycopg
     from psycopg import sql
 
-    url = urlparse(_env("CTEFORGE_TEST_POSTGRES_URL"))
+    url = urlparse(_env("QUERYSTONE_TEST_POSTGRES_URL"))
     admin = {
         "host": url.hostname or "localhost",
         "port": url.port or 5432,
-        "user": _env("CTEFORGE_TEST_POSTGRES_ADMIN_USER"),
-        "password": _env("CTEFORGE_TEST_POSTGRES_ADMIN_PASSWORD"),
+        "user": _env("QUERYSTONE_TEST_POSTGRES_ADMIN_USER"),
+        "password": _env("QUERYSTONE_TEST_POSTGRES_ADMIN_PASSWORD"),
     }
-    ro_password = _env("CTEFORGE_TEST_POSTGRES_PASSWORD")
+    ro_password = _env("QUERYSTONE_TEST_POSTGRES_PASSWORD")
     if not WAREHOUSE.exists():
         sys.exit("Run `uv run python examples/seed_warehouse.py` first.")
 

@@ -105,19 +105,19 @@ jobs:
           --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pci-admin-password"
           --health-interval 5s --health-timeout 5s --health-retries 30
     env:
-      CTEFORGE_TEST_POSTGRES_URL: postgresql://127.0.0.1:5432
-      CTEFORGE_TEST_POSTGRES_ADMIN_USER: postgres
-      CTEFORGE_TEST_POSTGRES_ADMIN_PASSWORD: ci-admin-password
-      CTEFORGE_TEST_POSTGRES_PASSWORD: ci-readonly-password
-      CTEFORGE_TEST_CLICKHOUSE_URL: http://127.0.0.1:8123
-      CTEFORGE_TEST_CLICKHOUSE_ADMIN_USER: admin
-      CTEFORGE_TEST_CLICKHOUSE_ADMIN_PASSWORD: ci-admin-password
-      CTEFORGE_TEST_CLICKHOUSE_PASSWORD: ci-readonly-password
-      CTEFORGE_TEST_MYSQL_URL: mysql://127.0.0.1:3306
-      CTEFORGE_TEST_MYSQL_ADMIN_USER: root
-      CTEFORGE_TEST_MYSQL_ADMIN_PASSWORD: ci-admin-password
-      CTEFORGE_TEST_MYSQL_PASSWORD: ci-readonly-password
-      CTEFORGE_TEST_MYSQL_VERIFY: "0"  # the image's self-signed certificate: encrypted, not verified
+      QUERYSTONE_TEST_POSTGRES_URL: postgresql://127.0.0.1:5432
+      QUERYSTONE_TEST_POSTGRES_ADMIN_USER: postgres
+      QUERYSTONE_TEST_POSTGRES_ADMIN_PASSWORD: ci-admin-password
+      QUERYSTONE_TEST_POSTGRES_PASSWORD: ci-readonly-password
+      QUERYSTONE_TEST_CLICKHOUSE_URL: http://127.0.0.1:8123
+      QUERYSTONE_TEST_CLICKHOUSE_ADMIN_USER: admin
+      QUERYSTONE_TEST_CLICKHOUSE_ADMIN_PASSWORD: ci-admin-password
+      QUERYSTONE_TEST_CLICKHOUSE_PASSWORD: ci-readonly-password
+      QUERYSTONE_TEST_MYSQL_URL: mysql://127.0.0.1:3306
+      QUERYSTONE_TEST_MYSQL_ADMIN_USER: root
+      QUERYSTONE_TEST_MYSQL_ADMIN_PASSWORD: ci-admin-password
+      QUERYSTONE_TEST_MYSQL_PASSWORD: ci-readonly-password
+      QUERYSTONE_TEST_MYSQL_VERIFY: "0"  # the image's self-signed certificate: encrypted, not verified
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

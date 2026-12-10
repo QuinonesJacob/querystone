@@ -1,14 +1,14 @@
 """MySQL parsing (ADR 0028): type mapping, SQL the server would run differently from how
-cteforge reads it (executable comments, setting hints), and the reading normalizations that
+Querystone reads it (executable comments, setting hints), and the reading normalizations that
 keep same-query-back exact."""
 
 import pytest
 
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import SqlParseError
-from cteforge.domain.variables import VariableType as V
-from cteforge.parsing.analyze import generate, parse
-from cteforge.parsing.types import compatible_variable_types
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import SqlParseError
+from querystone.domain.variables import VariableType as V
+from querystone.parsing.analyze import generate, parse
+from querystone.parsing.types import compatible_variable_types
 
 MY = Dialect.MYSQL
 
@@ -54,7 +54,7 @@ def test_mysql_only_mappings_do_not_leak_into_other_dialects():
 
 
 def test_timestamp_is_zone_aware_and_datetime_naive():
-    from cteforge.parsing.types import data_type
+    from querystone.parsing.types import data_type
 
     assert data_type("timestamp", MY).is_type("timestamptz")
     assert data_type("datetime", MY).is_type("datetime")

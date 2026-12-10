@@ -2,12 +2,12 @@
 
 from pathlib import Path
 
-from cteforge.domain.codec import annotations_from_yaml
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.issues import has_errors
-from cteforge.domain.models import DefinitionState
-from cteforge.services.import_query import import_query
-from cteforge.templating.render import render
+from querystone.domain.codec import annotations_from_yaml
+from querystone.domain.dialects import Dialect
+from querystone.domain.issues import has_errors
+from querystone.domain.models import DefinitionState
+from querystone.services.import_query import import_query
+from querystone.templating.render import render
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 YEAR = {"start": "2026-01-01", "end": "2027-01-01"}

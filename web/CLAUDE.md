@@ -1,8 +1,8 @@
 # web/
 
 React 18 + TypeScript (strict) + Vite GUI (ADR 0019). Talks only to the HTTP API
-(`/api/v1`, see src/cteforge/api/CLAUDE.md). Builds to `web/dist` (base `/`), served by
-`cteforge serve`. Project root: ../CLAUDE.md
+(`/api/v1`, see src/querystone/api/CLAUDE.md). Builds to `web/dist` (base `/`), served by
+`querystone serve`. Project root: ../CLAUDE.md
 
 ## What belongs here (authoritative)
 - `package.json`, `package-lock.json`, `vite.config.ts` (also holds the vitest config),
@@ -38,7 +38,7 @@ React 18 + TypeScript (strict) + Vite GUI (ADR 0019). Talks only to the HTTP API
 - `src/test/` — vitest setup and test helpers (`fetchMock.ts`). Tests sit next to the code
   as `*.test.ts(x)`.
 - `playwright.config.ts` and `e2e/` — real-browser end-to-end tests (Playwright on the
-  installed Google Chrome): `global-setup.ts` (build, `cteforge demo`, `cteforge serve`,
+  installed Google Chrome): `global-setup.ts` (build, `querystone demo`, `querystone serve`,
   second approver; returns the teardown), `helpers.ts` (fixtures, sign-in, API calls,
   screenshots), `NN-<area>.spec.ts` (run in file order; they share one server's state).
   `e2e/screenshots/`, `test-results/` are output (gitignored).
@@ -65,7 +65,7 @@ If something does not clearly fit one of the above, it does not belong here.
 - Dependencies: react, react-dom, react-router-dom, vite, typescript, @vitejs/plugin-react,
   vitest. Test-only: jsdom, @testing-library/react, @testing-library/jest-dom,
   @testing-library/user-event (DOM tests), @types/* (typings), @playwright/test (e2e/ only:
-  drives the real GUI in Chrome against a real `cteforge serve`; browsers are never
+  drives the real GUI in Chrome against a real `querystone serve`; browsers are never
   downloaded, `channel: "chrome"` uses the installed Google Chrome). Exact versions pinned.
   Nothing else without a reason in this file.
 
@@ -80,7 +80,7 @@ If something does not clearly fit one of the above, it does not belong here.
   withdrawn hidden —, `created`, `verified`, `review=mine`); approval filters only with
   list_proposals, "Needs my review" only with review_proposal. The pending count badge sits
   on the Library nav item. The Playwright setup runs the server with
-  `CTEFORGE_SEARCH_EMBEDDINGS=off`. ADR 0029: `sort=oldest` (URL `sort=oldest`) orders rows
+  `QUERYSTONE_SEARCH_EMBEDDINGS=off`. ADR 0029: `sort=oldest` (URL `sort=oldest`) orders rows
   by their oldest proposal the caller may decide; `LibraryPage.waiting` (WaitingProposal:
   brief + `target_id`, `title`) feeds "Waiting on you", oldest first, whatever the filters;
   its link is `/?review=mine&sort=oldest` (`REVIEW_QUEUE_HREF`). Pending briefs carry
@@ -233,15 +233,15 @@ If something does not clearly fit one of the above, it does not belong here.
 
 ## Commands (run in web/)
 - `npm install` — install
-- `npm run dev` — Vite dev server (proxies to `cteforge serve` on :8765)
+- `npm run dev` — Vite dev server (proxies to `querystone serve` on :8765)
 - `npm run typecheck` — `tsc -b`
 - `npm test` — vitest (jsdom)
 - `npm run build` — typecheck + build to `web/dist`
 - `npm run e2e` — Playwright end-to-end suite in the installed Google Chrome (needs `uv`
   and Chrome at /Applications/Google Chrome.app or the platform default; never run
-  `playwright install`). globalSetup runs `npm run build`, `cteforge demo <tmp>` (captures
-  the printed admin/agent tokens), starts `cteforge serve --port <free>` with the demo's
-  env.sh values and `CTEFORGE_AUTH=on`, waits for `GET /api/v1/me` → 401, and creates the
+  `playwright install`). globalSetup runs `npm run build`, `querystone demo <tmp>` (captures
+  the printed admin/agent tokens), starts `querystone serve --port <free>` with the demo's
+  env.sh values and `QUERYSTONE_AUTH=on`, waits for `GET /api/v1/me` → 401, and creates the
   human approver `ben`; teardown stops the server (SIGINT) and deletes the temp dir
   (`E2E_KEEP_TMP=1` keeps it, with `serve.log`). Specs: sign-in, sidebar and user menu,
   library search, filters (popover, chips, needs my review, created by, rejected hidden by

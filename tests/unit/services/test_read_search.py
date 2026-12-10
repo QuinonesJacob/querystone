@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.audit import AuditKind
-from cteforge.domain.models import Definition, DefinitionState, TeamMode
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.files.definitions import load_definition
-from cteforge.services.context import AppConfig, AppContext, open_context, set_team_mode
-from cteforge.services.search import search, tokenize
+from querystone.domain.audit import AuditKind
+from querystone.domain.models import Definition, DefinitionState, TeamMode
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.files.definitions import load_definition
+from querystone.services.context import AppConfig, AppContext, open_context, set_team_mode
+from querystone.services.search import search, tokenize
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "examples"

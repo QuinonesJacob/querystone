@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.services import context as context_module
-from cteforge.services import search_index
+from querystone.services import context as context_module
+from querystone.services import search_index
 
 TOPICS = {"collections": ["realization", "collected", "cash", "billed", "received"]}
 
@@ -61,7 +61,7 @@ def test_rebuild_needs_admin(fresh_demo, fake) -> None:
 
 def test_rebuild_with_meaning_off(fresh_demo) -> None:
     result = fresh_demo("search-index", "rebuild")
-    assert result.exit_code == 1 and "CTEFORGE_SEARCH_EMBEDDINGS=off" in result.output
+    assert result.exit_code == 1 and "QUERYSTONE_SEARCH_EMBEDDINGS=off" in result.output
 
 
 def test_download_model(cli, monkeypatch, tmp_path: Path) -> None:
@@ -72,6 +72,6 @@ def test_download_model(cli, monkeypatch, tmp_path: Path) -> None:
         return config.embed_cache_dir
 
     monkeypatch.setattr(search_index, "download_model", fake_download)
-    result = cli("search-index", "download-model", CTEFORGE_EMBED_CACHE=str(tmp_path / "m"))
+    result = cli("search-index", "download-model", QUERYSTONE_EMBED_CACHE=str(tmp_path / "m"))
     assert result.exit_code == 0, result.output
     assert seen == [tmp_path / "m"] and f"ready in {tmp_path / 'm'}" in result.stdout

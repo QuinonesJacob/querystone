@@ -9,29 +9,29 @@ from pathlib import Path
 
 import pytest
 
-from cteforge.domain.audit import AuditKind, AuditOutcome
-from cteforge.domain.connections import WarehouseProfile
-from cteforge.domain.dialects import Dialect
-from cteforge.domain.errors import (
+from querystone.domain.audit import AuditKind, AuditOutcome
+from querystone.domain.connections import WarehouseProfile
+from querystone.domain.dialects import Dialect
+from querystone.domain.errors import (
     NotFoundError,
     PermissionDeniedError,
     PolicyError,
     SqlParseError,
 )
-from cteforge.domain.issues import IssueCode, Severity
-from cteforge.domain.models import Definition, DefinitionState
-from cteforge.domain.users import ActorKind, User, UserRole
-from cteforge.files.definitions import load_definition
-from cteforge.services import _audit, _library
-from cteforge.services.audit_log import list_audit
-from cteforge.services.context import (
+from querystone.domain.issues import IssueCode, Severity
+from querystone.domain.models import Definition, DefinitionState
+from querystone.domain.users import ActorKind, User, UserRole
+from querystone.files.definitions import load_definition
+from querystone.services import _audit, _library
+from querystone.services.audit_log import list_audit
+from querystone.services.context import (
     AppConfig,
     AppContext,
     open_context,
     save_default_connection,
 )
-from cteforge.services.describe import definition_history, get_definition
-from cteforge.services.parse_query import parse_query
+from querystone.services.describe import definition_history, get_definition
+from querystone.services.parse_query import parse_query
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "examples"
@@ -227,7 +227,7 @@ def test_parse_omitted_dialect_follows_the_connection(ctx: AppContext, tmp_path:
 def test_default_connection_picks_the_profile_and_its_dialect(
     tmp_path: Path, wh_file: Path
 ) -> None:
-    """The admin's default connection → CTEFORGE_DEFAULT_PROFILE → the only one → none;
+    """The admin's default connection → QUERYSTONE_DEFAULT_PROFILE → the only one → none;
     a stored name no longer configured falls back with a warning, never fails."""
     pg = WarehouseProfile(name="pg", dialect=Dialect.POSTGRES, options={"host": "nowhere"})
     profiles = [*_profiles(wh_file), pg]
@@ -256,7 +256,7 @@ def test_default_connection_picks_the_profile_and_its_dialect(
         missing = [i for i in report.issues if i.code is IssueCode.DEFAULT_CONNECTION_MISSING]
         assert len(missing) == 1 and missing[0].severity is Severity.WARNING
         assert "'gone'" in missing[0].message and "'demo' is used instead" in missing[0].message
-        save_default_connection(fallback, "pg")  # the setting beats CTEFORGE_DEFAULT_PROFILE
+        save_default_connection(fallback, "pg")  # the setting beats QUERYSTONE_DEFAULT_PROFILE
         assert fallback.warehouses.default_name == "pg"
         save_default_connection(fallback, None)
         assert fallback.warehouses.default_name == "demo"
@@ -308,7 +308,7 @@ def test_list_audit_bad_filters_are_checked_after_permission_and_audited(
 ) -> None:
     """Regression: an invalid kind raised a bare ValueError before the permission check
     (unaudited); a naive `since` surfaced as AuditError."""
-    from cteforge.domain.errors import PolicyError
+    from querystone.domain.errors import PolicyError
 
     with pytest.raises(PermissionDeniedError):
         list_audit(ctx, AGENT, kind="bogus")  # type: ignore[arg-type]
