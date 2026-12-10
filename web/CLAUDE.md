@@ -32,6 +32,7 @@ React 18 + TypeScript (strict) + Vite GUI (ADR 0019). Talks only to the HTTP API
   `/review` redirects to `/?review=mine`, `/explore` to `/`, `/audit` to `/log`.
 - `src/components/` — shared UI pieces, one component per file: the shell (`AppLayout`,
   `SideNav`, `AppHeader`, `UserMenu`, `ThemeToggle`), `Icon` (inline SVG, ADR 0029),
+  `BrandMark` (the arch-and-keystone mark),
   `TrustIcon`, SQL viewer, diff viewer, issue list, literal table, …
 - `src/styles/` — plain CSS: `tokens.css` (light/dark custom properties), `base.css`,
   `components.css`, `pages.css`.

@@ -86,6 +86,11 @@ otherwise the system fonts. Nothing is downloaded or bundled (web/CLAUDE.md: no 
 runtime dependency; a self-hosted server should not call out to a font CDN). Icons are
 inline SVG drawn after the boards (`components/Icon.tsx`, `TrustIcon.tsx`).
 
+**Mark (2026-12-09).** The product mark is an arch: two piers locked by a keystone
+(`components/BrandMark.tsx`, inline SVG; piers in the text colour, keystone in the accent).
+It replaces the boards' three-line tile in the sidebar and on the sign-in page, and is the
+tab icon and the mark at the top of the README (`docs/assets/`).
+
 **Layout.** Settings is one sidebar group with one route per section
 (`/settings/connections | team | users | roles | tokens`; `/settings` opens the first one
 the token may use). "Users & roles" holds the users table (role select, active, profile,

@@ -91,7 +91,6 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M6.5 17.5l11-11" />
     </>
   ),
-  brand: <path d="M4 7h16M4 12h10M4 17h6" />,
 };
 
 export type IconName = keyof typeof PATHS;

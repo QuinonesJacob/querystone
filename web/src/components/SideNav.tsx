@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { can, canPropose, settingsSections, SETTINGS_LABELS, type SettingsSection } from "../lib/roles";
 import { useAuth } from "../state/AuthContext";
 import { usePendingCount } from "../state/usePendingCount";
+import { BrandMark } from "./BrandMark";
 import { Icon, type IconName } from "./Icon";
 
 const SECTION_ICONS: Record<SettingsSection, IconName> = {
@@ -63,9 +64,7 @@ export function SideNav() {
     <aside className="sidebar">
       <div className="sidebar-top">
         <NavLink to="/" className="brand" aria-label="Querystone home">
-          <span className="brand-mark" aria-hidden="true">
-            <Icon name="brand" size={16} strokeWidth={2.4} />
-          </span>
+          <BrandMark size={28} />
           Querystone
         </NavLink>
         <button

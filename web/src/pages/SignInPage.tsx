@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "../api/client";
 import { Field } from "../components/Field";
-import { Icon } from "../components/Icon";
+import { BrandMark } from "../components/BrandMark";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../state/AuthContext";
 
@@ -32,9 +32,7 @@ export function SignInPage() {
       </div>
       <form className="card signin-card" onSubmit={submit} aria-labelledby="signin-title">
         <div className="brand brand-lg">
-          <span className="brand-mark" aria-hidden="true">
-            <Icon name="brand" size={16} strokeWidth={2.4} />
-          </span>
+          <BrandMark size={34} />
           Querystone
         </div>
         <h1 id="signin-title">Sign in</h1>

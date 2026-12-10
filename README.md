@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/querystone-mark-dark.svg">
+    <img src="docs/assets/querystone-mark.svg" width="72" height="72" alt="">
+  </picture>
+</p>
+
 # Querystone
 
 **Paste the SQL you already trust. No semantic model required.**

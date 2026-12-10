@@ -37,14 +37,13 @@
 .brand:hover { text-decoration: none; color: var(--text); }
 .brand-lg { font-size: 1.4rem; margin-bottom: var(--s4); padding: 0; }
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--primary);
-  color: var(--on-primary);
+  flex: none;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
+.brand-mark .brand-keystone { fill: var(--accent); stroke: var(--accent); }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav-settings { border-top: 1px solid var(--border); padding-top: 14px; }
 .nav-heading { padding: 0 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-muted); }
