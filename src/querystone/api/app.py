@@ -1,5 +1,6 @@
 """The HTTP application (ADR 0018, 0019): JSON API under /api/v1, MCP (streamable HTTP) at
-/mcp, and the built GUI (web/dist) at /.
+/mcp, and the built GUI at / (a checkout's web/dist, or the copy packaged in the wheel;
+ADR 0030).
 
 - `create_app(ctx=None, *, host=None, web_dist=None)`: with no ctx, the context is opened
   from the environment (AppConfig.from_env) in the lifespan and closed on shutdown. `host`
@@ -74,7 +75,9 @@ DEFAULT_HOST = "127.0.0.1"
 BIND_HOST_ENV = "QUERYSTONE_BIND_HOST"  # Set by `querystone serve` for the uvicorn factory.
 WEB_DIST_ENV = "QUERYSTONE_WEB_DIST"
 MCP_PATH = "/mcp"
+# Where the built GUI lives: in a source checkout, and inside an installed wheel (ADR 0030).
 REPO_WEB_DIST = Path(__file__).resolve().parents[3] / "web" / "dist"
+PACKAGED_WEB_DIST = Path(__file__).resolve().parents[1] / "_web"
 
 # First match wins (subclasses before their bases).
 ERROR_STATUS: tuple[tuple[type[QuerystoneError], int], ...] = (
@@ -382,11 +385,8 @@ def _build_mcp(ctx: AppContext, host: str) -> _Mcp | None:
 # ── Static GUI ───────────────────────────────────────────────────────────────────────
 
 
-def resolve_web_dist(explicit: Path | str | None = None) -> Path | None:
-    """`explicit`, else QUERYSTONE_WEB_DIST, else <repo>/web/dist; None unless it holds an
-    index.html."""
-    raw = explicit if explicit is not None else os.environ.get(WEB_DIST_ENV, "").strip()
-    path = Path(raw).expanduser() if raw else REPO_WEB_DIST
+def _gui_dir(path: Path) -> Path | None:
+    """`path` resolved, or None unless it holds an index.html."""
     try:
         path = path.resolve()
         return path if (path / "index.html").is_file() else None
@@ -394,11 +394,23 @@ def resolve_web_dist(explicit: Path | str | None = None) -> Path | None:
         return None
 
 
+def resolve_web_dist(explicit: Path | str | None = None) -> Path | None:
+    """The directory the GUI is served from (ADR 0030): `explicit`, else QUERYSTONE_WEB_DIST,
+    else a source checkout's web/dist, else the GUI packaged in the wheel. None unless it
+    holds an index.html. A directory named by `explicit` or the variable is final: without
+    an index.html there the answer is None, never a fallback."""
+    raw = explicit if explicit is not None else os.environ.get(WEB_DIST_ENV, "").strip()
+    if raw:
+        return _gui_dir(Path(raw).expanduser())
+    return _gui_dir(REPO_WEB_DIST) or _gui_dir(PACKAGED_WEB_DIST)
+
+
 _GUI_HINT = {
     "querystone": __version__,
     "api": API_PREFIX,
     "mcp": MCP_PATH,
-    "gui": f"not built: run `npm run build` in web/, or set {WEB_DIST_ENV}",
+    "gui": "not found: install a Querystone package (it includes the GUI), or in a source "
+    f"checkout run `npm run build` in web/, or set {WEB_DIST_ENV}",
 }
 
 

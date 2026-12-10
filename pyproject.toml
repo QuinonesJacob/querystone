@@ -5,6 +5,18 @@ description = "Turn a team's trusted SQL into a library AI agents can search, re
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
+authors = [{ name = "Jacob Quinones" }]
+keywords = [
+    "sql", "mcp", "model-context-protocol", "ai-agents", "llm", "analytics", "data-warehouse",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Database",
+]
 dependencies = [
     "sqlglot==30.31.0",  # exact pin; upgrade deliberately (ADR 0012)
     "pydantic>=2.7,<3",
@@ -17,6 +29,11 @@ dependencies = [
     "mcp>=1.6,<2",
     "fastembed>=0.9,<1",  # meaning search: ONNX embeddings on CPU (ADR 0023)
 ]
+
+[project.urls]
+Homepage = "https://github.com/QuinonesJacob/querystone"
+Repository = "https://github.com/QuinonesJacob/querystone"
+Issues = "https://github.com/QuinonesJacob/querystone/issues"
 
 [project.scripts]
 querystone = "querystone.cli.main:app"
@@ -58,6 +75,29 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/querystone"]
+
+# The sdist is what a wheel is built from, nothing else (no tests, docs or GUI sources).
+# README, LICENSE and pyproject.toml are always included; the hook adds the bundled files.
+[tool.hatch.build.targets.sdist]
+only-include = ["src/querystone", "hatch_build.py"]
+
+# The package bundles the built GUI and the demo's example data (ADR 0030), so
+# `querystone demo` and `querystone serve` work from an installed wheel. hatch_build.py
+# reads the two settings below: a build fails when a `require` file is missing (build the
+# GUI first: `npm run build` in web/), and each `bundle` source is put at its path inside
+# the wheel (and at its own path in the sdist). Editable installs bundle nothing.
+[tool.hatch.build.hooks.custom]
+require = ["web/dist/index.html"]
+
+[tool.hatch.build.hooks.custom.bundle]
+"web/dist" = "querystone/_web"
+"examples/seed_warehouse.py" = "querystone/_examples/seed_warehouse.py"
+"examples/connections.example.yml" = "querystone/_examples/connections.example.yml"
+"examples/queries/realization_rate.sql" = "querystone/_examples/queries/realization_rate.sql"
+"examples/queries/booked_vs_collected.sql" = "querystone/_examples/queries/booked_vs_collected.sql"
+"examples/definitions/realization_rate.annotations.yml" = "querystone/_examples/definitions/realization_rate.annotations.yml"
+"examples/definitions/realization_rate_grain.annotations.yml" = "querystone/_examples/definitions/realization_rate_grain.annotations.yml"
+"examples/definitions/booked_vs_collected.annotations.yml" = "querystone/_examples/definitions/booked_vs_collected.annotations.yml"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

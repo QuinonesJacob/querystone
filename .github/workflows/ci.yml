@@ -1,6 +1,7 @@
-# CI: lint, unit + integration tests, the GUI, end-to-end tests, and the warehouse
-# connectors against REAL database servers (service containers). Passwords below are
-# throwaway values for ephemeral CI containers, not secrets.
+# CI: lint, unit + integration tests, the GUI, end-to-end tests, the installable package
+# (built, checked, installed clean and smoke-tested; ADR 0030; nothing is published), and
+# the warehouse connectors against REAL database servers (service containers). Passwords
+# below are throwaway values for ephemeral CI containers, not secrets.
 name: CI
 
 on:
@@ -71,6 +72,38 @@ jobs:
           name: playwright-results
           path: web/test-results
           retention-days: 7
+
+  package:
+    name: Package — build, check contents, install clean, smoke-test demo + serve
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: A build without the GUI must fail (the error below is expected)
+        shell: bash
+        run: |
+          if uv build --out-dir "$RUNNER_TEMP/no-gui"; then
+            echo "::error::uv build produced a package without web/dist"; exit 1
+          fi
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: uv build
+      # Checks the file lists of the wheel and the sdist, installs the wheel into a fresh
+      # virtual environment outside the checkout, and from a directory outside the checkout
+      # runs --help, demo, serve (GUI, assets, 401 without a token) and search. Meaning
+      # search is off (no model download); the demo's throwaway tokens are never printed.
+      - name: Check the artifacts, install the wheel clean, smoke-test it
+        run: uv run --no-project python tests/package/smoke.py dist --work "$RUNNER_TEMP/querystone-package"
 
   live-databases:
     name: Connectors against real Postgres, ClickHouse and MySQL

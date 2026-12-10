@@ -7,15 +7,20 @@ from __future__ import annotations
 
 import json
 import shlex
+import shutil
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
+import pytest
 import yaml
 from click.testing import Result
 from typer.testing import CliRunner
 
+from querystone.cli.demo import resolve_examples
 from querystone.cli.main import app
 
+ROOT = Path(__file__).resolve().parents[3]
 Invoke = Callable[..., Result]
 BLANK_ENV = dict.fromkeys(
     [
@@ -86,6 +91,70 @@ def test_demo_without_examples_exits_1(tmp_path: Path):
         env=dict(BLANK_ENV),
     )
     assert result.exit_code == 1 and "examples not found" in result.output
+
+
+# ── where the examples come from (ADR 0030): --examples → checkout → packaged ───────────
+
+
+def _examples(path: Path) -> Path:
+    path.mkdir(parents=True)
+    (path / "seed_warehouse.py").write_text("")
+    return path
+
+
+@pytest.fixture
+def lookup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
+    """A checkout's examples/ and the packaged examples, both present, in tmp_path."""
+    places = {
+        "checkout": _examples(tmp_path / "checkout" / "examples"),
+        "packaged": _examples(tmp_path / "site-packages" / "querystone" / "_examples"),
+    }
+    monkeypatch.setattr("querystone.cli.demo.REPO", tmp_path / "checkout")
+    monkeypatch.setattr("querystone.cli.demo.EXAMPLES", places["checkout"])
+    monkeypatch.setattr("querystone.cli.demo.PACKAGED_EXAMPLES", places["packaged"])
+    return places
+
+
+def test_examples_lookup_order(lookup, tmp_path: Path):
+    explicit = _examples(tmp_path / "mine")
+    assert resolve_examples(str(explicit)) == explicit.resolve()
+    assert resolve_examples() == lookup["checkout"]
+    (lookup["checkout"] / "seed_warehouse.py").unlink()
+    assert resolve_examples() == lookup["packaged"]
+
+
+def test_demo_with_no_examples_anywhere_exits_1(lookup, tmp_path: Path):
+    for place in lookup.values():
+        (place / "seed_warehouse.py").unlink()
+    result = CliRunner().invoke(app, ["demo", str(tmp_path / "d")], env=dict(BLANK_ENV))
+    assert result.exit_code == 1
+    assert "examples not found" in result.output and "--examples" in result.output
+    assert not (tmp_path / "d").exists()
+
+
+def test_demo_runs_from_the_packaged_examples(lookup, tmp_path: Path):
+    """An installed wheel: no checkout next to the package. The packaged examples are
+    exactly the files pyproject.toml bundles, so this fails when the demo reads one that
+    the wheel would not carry."""
+    shutil.rmtree(tmp_path / "checkout")
+    shutil.rmtree(lookup["packaged"])
+    build = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["hatch"]["build"]
+    prefix = "querystone/_examples/"
+    bundled = {s: t for s, t in build["hooks"]["custom"]["bundle"].items() if t.startswith(prefix)}
+    assert bundled
+    for source, target in bundled.items():
+        copy = lookup["packaged"] / target.removeprefix(prefix)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / source, copy)
+    result = CliRunner().invoke(app, ["demo", str(tmp_path / "d")], env=dict(BLANK_ENV))
+    assert result.exit_code == 0, result.output
+    for id_ in EXAMPLE_IDS:
+        assert f"{id_}: auto-applied ({id_} v1 llm_annotated)" in result.output
+    assert (tmp_path / "d" / "warehouse.duckdb").is_file()
+    # Without a checkout the MCP snippet starts the installed script, not `uv run`.
+    snippet = json.loads(result.output[result.output.index('{\n  "mcpServers"') :])
+    server = snippet["mcpServers"]["querystone"]
+    assert Path(server["command"]).name.startswith("querystone") and server["args"] == ["mcp"]
 
 
 # ── search / run ─────────────────────────────────────────────────────────────────────

@@ -2,7 +2,8 @@
 
 React 18 + TypeScript (strict) + Vite GUI (ADR 0019). Talks only to the HTTP API
 (`/api/v1`, see src/querystone/api/CLAUDE.md). Builds to `web/dist` (base `/`), served by
-`querystone serve`. Project root: ../CLAUDE.md
+`querystone serve` and bundled into the Python package as `querystone/_web/` (ADR 0030: the
+package build fails without `web/dist/index.html`). Project root: ../CLAUDE.md
 
 ## What belongs here (authoritative)
 - `package.json`, `package-lock.json`, `vite.config.ts` (also holds the vitest config),

@@ -4,6 +4,9 @@ Glue, not business logic: every library change goes through services (bootstrap_
 create_user, propose_definition). What lives here is only file plumbing for the demo
 directory: seed the example DuckDB warehouse (examples/seed_warehouse.py, run by path),
 write connections.yml and env.sh, and read the example queries + annotation files.
+
+The examples come from `--examples DIR`, else a source checkout's examples/, else the copy
+packaged in the wheel (ADR 0030), so the demo needs no checkout.
 """
 
 from __future__ import annotations
@@ -11,6 +14,8 @@ from __future__ import annotations
 import json
 import runpy
 import shlex
+import shutil
+import sys
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -24,8 +29,11 @@ from querystone.services.admin import bootstrap_admin, create_user
 from querystone.services.context import AppConfig
 from querystone.services.propose import propose_definition
 
+# Where the demo's inputs live: in a source checkout, and inside an installed wheel (ADR 0030).
 REPO = Path(__file__).resolve().parents[3]
 EXAMPLES = REPO / "examples"
+PACKAGED_EXAMPLES = Path(__file__).resolve().parents[1] / "_examples"
+SEED_SCRIPT = "seed_warehouse.py"
 PROFILE = "demo"
 DB_FILE = "querystone.db"
 WAREHOUSE_FILE = "warehouse.duckdb"
@@ -87,10 +95,28 @@ def _env(directory: Path, admin: str) -> dict[str, str]:
     }
 
 
+def resolve_examples(explicit: str | None = None) -> Path:
+    """The directory the demo reads its examples from (ADR 0030): `explicit` (--examples),
+    else a source checkout's examples/, else the examples packaged in the wheel. A
+    directory counts only when it holds the seed script; with none, exits 1 with a message.
+    An explicit directory is final: it is never replaced by a fallback."""
+    if explicit:
+        path = Path(explicit).expanduser().resolve()
+        if not (path / SEED_SCRIPT).is_file():
+            fail(f"examples not found at {path} (no {SEED_SCRIPT} there)")
+        return path
+    for path in (EXAMPLES, PACKAGED_EXAMPLES):
+        if (path / SEED_SCRIPT).is_file():
+            return path
+    fail(
+        "examples not found: this install has no packaged examples and is not a source "
+        "checkout. Reinstall the querystone package, or pass --examples DIR (a copy of the "
+        "repository's examples/ directory)."
+    )
+
+
 def _prepare(directory: Path, examples: Path, force: bool) -> None:
-    seed_script = examples / "seed_warehouse.py"
-    if not seed_script.is_file():
-        fail(f"examples not found at {examples} (run the demo from a Querystone checkout)")
+    seed_script = examples / SEED_SCRIPT
     directory.mkdir(parents=True, exist_ok=True)
     if (directory / DB_FILE).exists():
         if not force:
@@ -110,18 +136,21 @@ def _example(examples: Path, annotations: str, query: str) -> tuple[str, dict[st
     return sql, data
 
 
+def _mcp_command() -> tuple[str, list[str]]:
+    """How an MCP client starts `querystone mcp`: through uv in a source checkout; from an
+    installed package, the `querystone` script next to this interpreter (by full path, so
+    it works when its environment is not on the client's PATH), else by name."""
+    if (REPO / "pyproject.toml").is_file():
+        return "uv", ["run", "--directory", str(REPO), "querystone", "mcp"]
+    script = shutil.which("querystone", path=str(Path(sys.executable).parent))
+    return script or "querystone", ["mcp"]
+
+
 def _mcp_snippet(env: dict[str, str], agent: str) -> str:
     server_env = {k: v for k, v in env.items() if k != "QUERYSTONE_USER"}
     server_env["QUERYSTONE_USER"] = agent
-    config = {
-        "mcpServers": {
-            "querystone": {
-                "command": "uv",
-                "args": ["run", "--directory", str(REPO), "querystone", "mcp"],
-                "env": server_env,
-            }
-        }
-    }
+    command, args = _mcp_command()
+    config = {"mcpServers": {"querystone": {"command": command, "args": args, "env": server_env}}}
     return json.dumps(config, indent=2)
 
 
@@ -131,7 +160,10 @@ def demo(
     admin: Annotated[str, typer.Option("--admin", help="Admin user name")] = "admin",
     agent: Annotated[str, typer.Option("--agent", help="Agent user name")] = "claude-agent",
     examples: Annotated[
-        str | None, typer.Option("--examples", help="examples/ directory (default: repo's)")
+        str | None,
+        typer.Option(
+            "--examples", help="examples/ directory (default: the checkout's or packaged)"
+        ),
     ] = None,
     force: Annotated[bool, typer.Option("--force", help="Replace an existing demo db")] = False,
 ) -> None:
@@ -139,7 +171,7 @@ def demo(
     example definitions (they auto-apply in open mode) plus one composed definition by the
     agent (ADR 0026). Prints tokens and next steps."""
     target = Path(directory).expanduser().resolve()
-    source = Path(examples).expanduser().resolve() if examples else EXAMPLES
+    source = resolve_examples(examples)
     _prepare(target, source, force)
     typer.echo(f"warehouse: {target / WAREHOUSE_FILE} (synthetic sales data)")
     env = _env(target, admin)

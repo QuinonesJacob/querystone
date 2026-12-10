@@ -56,15 +56,21 @@ Typer CLI: the local admin tool. Thin adapter over services. Project root: ../..
   call time; prints nothing on stdout (it is the MCP channel).
 - `demo.py` — `demo [DIR=./querystone-demo] [--admin admin] [--agent claude-agent]
   [--examples DIR] [--force]`: seeds DIR/warehouse.duckdb by running
-  examples/seed_warehouse.py by path (runpy), writes DIR/connections.yml (profile `demo`)
+  the examples' seed_warehouse.py by path (runpy), writes DIR/connections.yml (profile `demo`)
   and DIR/env.sh (QUERYSTONE_* exports, shell-quoted, no tokens), bootstraps the admin,
   creates the agent (contributor; the human admin's `create_user` returns its token),
   proposes the example queries + annotation files through
   services.propose (auto-applied in open mode; `DEMO_JOIN_KEYS` adds join_keys such as
   month/region unless the annotation file declares its own, so composing two demo
   definitions keeps their trust label), prints both tokens once and next steps
-  (incl. a Claude Code `mcpServers` snippet acting as the agent). Refuses an existing
-  DIR/querystone.db unless --force. Needs a source checkout (examples/ next to src/).
+  (incl. a Claude Code `mcpServers` snippet acting as the agent: `uv run --directory
+  <checkout> querystone mcp` in a checkout, else the installed `querystone` script by full
+  path). Refuses an existing DIR/querystone.db unless --force. Works from a checkout and
+  from an installed wheel (ADR 0030): `resolve_examples` picks `--examples DIR` → the
+  checkout's `examples/` (`EXAMPLES`) → the examples packaged in the wheel
+  (`PACKAGED_EXAMPLES`, `querystone/_examples/`; exists only in a built package). A
+  directory counts only when it holds seed_warehouse.py; none → exit 1. A new example the
+  demo reads must also be added to the `bundle` list in pyproject.toml.
 
 Database URLs are printed only as `AppConfig.display_db_url` (password redacted; `serve`,
 `db init`, `demo`).

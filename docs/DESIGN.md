@@ -255,6 +255,11 @@ with Querystone as its own authorization server.
   / confirmed, and per row the sources, evidence, traps and notes, annotated through
   proposals. The **Log** is the audit log (§11). **The GUI does not run queries**: agents
   run through MCP and scheduled jobs through `POST /run` / `POST /check` or the CLI.
+- **Distribution** (ADR 0030): one Python package. The wheel bundles the built GUI and
+  the demo's example data, so an installed `querystone demo` and `querystone serve` need only
+  Python (no checkout, no Node). The GUI is looked up as: explicit argument →
+  `QUERYSTONE_WEB_DIST` → a checkout's `web/dist` → the packaged copy. A package is never
+  built without the GUI. Publishing to a package index is a later decision.
 - Git is an optional export/import, not the source of truth. See ADR 0003.
 - Users and settings: team settings (strict/open mode, **default connection**;
   `manage_settings`) and users/roles/tokens (`list_users`, `manage_user`, `manage_role`)

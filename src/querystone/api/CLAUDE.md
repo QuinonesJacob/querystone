@@ -7,9 +7,13 @@ Project root: ../../../CLAUDE.md
 
 ## What belongs here (authoritative)
 - `app.py` — `create_app(ctx: AppContext | None = None, *, host=None, web_dist=None) ->
-  FastAPI`: routes, error mapping, static GUI from `web/dist` at `/` when present (SPA
-  fallback to index.html; `QUERYSTONE_WEB_DIST` overrides; no dist → `/` returns a JSON
-  hint), MCP streamable HTTP at `/mcp` (mcp.server `build_server` + `http_app`; its session
+  FastAPI`: routes, error mapping, static GUI at `/` (SPA fallback to index.html) from
+  the directory `resolve_web_dist` picks (ADR 0030): the `web_dist` argument →
+  `QUERYSTONE_WEB_DIST` → a checkout's `web/dist` (`REPO_WEB_DIST`) → the GUI packaged in the
+  wheel (`PACKAGED_WEB_DIST`, `querystone/_web/`; exists only in a built package, put there
+  by the build, never in the source tree). A directory counts only with an index.html; one
+  named by the argument or the variable is final (no fallback). None → `/` returns a JSON
+  hint. MCP streamable HTTP at `/mcp` (mcp.server `build_server` + `http_app`; its session
   manager runs in this app's lifespan; bearer auth in front; absent module → /mcp 404),
   security headers (CSP `default-src 'self'`, nosniff, no-referrer, DENY; /api no-store),
   no CORS. No ctx → `AppConfig.from_env()` at creation, context opened/closed by the

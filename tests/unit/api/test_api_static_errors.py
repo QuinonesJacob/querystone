@@ -95,10 +95,72 @@ def test_web_dist_from_env(ctx, dist: Path, monkeypatch: pytest.MonkeyPatch) -> 
         assert client.get("/").text == INDEX
 
 
+# ── Where the GUI comes from (ADR 0030): explicit → env → checkout → packaged ─────────────
+
+
+def _site(path: Path, text: str) -> Path:
+    path.mkdir(parents=True)
+    (path / "index.html").write_text(text)
+    return path
+
+
+@pytest.fixture
+def lookup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
+    """A checkout's web/dist and a packaged GUI, both built, in tmp_path."""
+    places = {
+        "checkout": _site(tmp_path / "checkout" / "web" / "dist", "checkout"),
+        "packaged": _site(tmp_path / "site-packages" / "querystone" / "_web", "packaged"),
+    }
+    monkeypatch.setattr("querystone.api.app.REPO_WEB_DIST", places["checkout"])
+    monkeypatch.setattr("querystone.api.app.PACKAGED_WEB_DIST", places["packaged"])
+    return places
+
+
+def test_packaged_gui_is_served_when_there_is_no_checkout(ctx, lookup) -> None:
+    """An installed wheel: no web/dist next to the package, the GUI is the packaged one."""
+    (lookup["checkout"] / "index.html").unlink()
+    assert resolve_web_dist() == lookup["packaged"].resolve()
+    with TestClient(create_app(ctx), base_url=BASE_URL) as client:
+        index = client.get("/")
+        assert index.text == "packaged" and index.headers["content-type"].startswith("text/html")
+        assert client.get("/library").text == "packaged"
+
+
+def test_checkout_gui_wins_over_packaged(lookup) -> None:
+    assert resolve_web_dist() == lookup["checkout"].resolve()
+
+
+def test_explicit_then_env_win_over_checkout_and_packaged(
+    lookup, dist: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from_env = _site(tmp_path / "from-env", "env")
+    monkeypatch.setenv("QUERYSTONE_WEB_DIST", str(from_env))
+    assert resolve_web_dist() == from_env.resolve()
+    assert resolve_web_dist(dist) == dist.resolve()
+
+
+def test_named_directory_without_index_is_none_not_a_fallback(
+    lookup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert resolve_web_dist(empty) is None
+    monkeypatch.setenv("QUERYSTONE_WEB_DIST", str(empty))
+    assert resolve_web_dist() is None
+
+
+def test_no_index_html_anywhere_is_none(lookup) -> None:
+    for place in lookup.values():
+        (place / "index.html").unlink()
+    assert resolve_web_dist() is None
+
+
 def test_missing_dist_gives_json_hint(api, check_error) -> None:
     response = api.client.get("/")
     assert response.status_code == 200
-    assert response.json()["api"] == "/api/v1" and "gui" in response.json()
+    assert response.json()["api"] == "/api/v1"
+    hint = response.json()["gui"]  # right for an installed package and for a checkout
+    assert "QUERYSTONE_WEB_DIST" in hint and "package" in hint and "npm run build" in hint
     check_error(api.client.get("/library"), 404, "HTTPError")
 
 

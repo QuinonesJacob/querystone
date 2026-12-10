@@ -290,7 +290,8 @@ Layering is enforced by import-linter (`uv run lint-imports`). Each directory ha
 [0019 HTTP API and GUI](docs/decisions/0019-http-api-and-gui.md) ·
 [0020 warehouse connectors](docs/decisions/0020-warehouse-connectors.md) ·
 [0023 meaning search](docs/decisions/0023-meaning-search.md) ·
-[0029 GUI redesign](docs/decisions/0029-gui-redesign.md).
+[0029 GUI redesign](docs/decisions/0029-gui-redesign.md) ·
+[0030 installable package](docs/decisions/0030-installable-package.md).
 
 ## Development
 
@@ -313,6 +314,19 @@ GUI, drives the API through a four-eyes review, and talks MCP over streamable HT
 it is skipped when `web/dist` is not built. `tests/e2e/test_gui_contract.py` pins every API
 call the GUI makes.
 
+### Build the package
+
+```bash
+(cd web && npm ci && npm run build)        # the build fails without the built GUI
+uv build                                   # dist/querystone-<version>.tar.gz and .whl
+uv run python tests/package/smoke.py dist  # check both, install the wheel clean, smoke-test it
+```
+
+The wheel bundles the built GUI and the demo's example data, so an installed
+`querystone demo` and `querystone serve` need neither a checkout nor Node
+([ADR 0030](docs/decisions/0030-installable-package.md)). The package is not published
+yet.
+
 ## Status and limitations
 
 - Pre-alpha: APIs, the database schema and the file format may change.
@@ -329,7 +343,8 @@ call the GUI makes.
   `ROUND(double precision, int)`; BigQuery gets `TIMESTAMP_TRUNC` / `PARSE_TIMESTAMP` on
   `DATETIME` columns; Postgres and Redshift `TO_TIMESTAMP` are zone-aware against naive columns. Week
   starts differ by warehouse (DESIGN §13). Prefer rendering in the source dialect.
-- `querystone demo` needs a source checkout (it reads `examples/`).
+- Not on PyPI yet: run it from a source checkout (Quickstart), or build the wheel yourself
+  (Development, "Build the package").
 
 ## License
 

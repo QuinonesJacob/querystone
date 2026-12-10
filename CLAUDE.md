@@ -44,9 +44,14 @@ Enforced by import-linter contracts in `pyproject.toml` (`uv run lint-imports`).
 - `src/querystone/api/` — (M5) HTTP API
 - `web/` — (M5) GUI
 - `examples/` — synthetic DuckDB warehouse, sample queries and definitions
-- `tests/` — unit, integration, golden snapshots
+- `tests/` — unit, integration, golden snapshots; `tests/package/` the package smoke script
 
 Each has its own CLAUDE.md. Read it before adding files there.
+
+Packaging (ADR 0030): `pyproject.toml` + the hatchling build hook `hatch_build.py` (root;
+it only checks and maps files). A built wheel also holds `querystone/_web/` (the built
+`web/dist`) and `querystone/_examples/` (the demo's inputs from `examples/`). Those two
+exist only in built packages: never create them under `src/`.
 
 ## Where things go
 - Variable types and their input validation → `domain/variables.py`. Never re-validate inputs elsewhere.
@@ -83,7 +88,12 @@ Each has its own CLAUDE.md. Read it before adding files there.
 - `uv run querystone demo [DIR]` then `source DIR/env.sh && uv run querystone serve` — local
   product (GUI + API on :8765, MCP at /mcp); `uv run querystone mcp` — MCP over stdio
 - `uv run querystone --help` — CLI
-- CI: `.github/workflows/ci.yml` — lint, tests, GUI + browser e2e, and the live connector
+- `cd web && npm ci && npm run build && cd .. && uv build` — the package (wheel + sdist in
+  `dist/`); the build fails without `web/dist/index.html`. Then `uv run python
+  tests/package/smoke.py dist` — checks both artifacts and smoke-tests the wheel installed
+  in a fresh environment outside the checkout. Nothing is published (ADR 0030).
+- CI: `.github/workflows/ci.yml` — lint, tests, GUI + browser e2e, the package (`package`
+  job: build, contents, clean install, smoke test), and the live connector
   tests against Postgres / ClickHouse / MySQL service containers (`live-databases` job)
 
 ## Out of scope

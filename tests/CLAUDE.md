@@ -29,6 +29,15 @@ pytest suite. Project root: ../CLAUDE.md
   reads) and `test_server_e2e.py` (marked `e2e`: real `querystone demo` + `querystone serve`
   subprocess, built GUI, /api/v1, MCP over streamable HTTP and stdio; skipped without
   `web/dist`). Run only these: `uv run pytest tests/e2e`; skip the slow ones: `-m "not e2e"`.
+- `package/smoke.py` — a script, not a pytest test (ADR 0030): checks the file lists of
+  the wheel and sdist that `uv build` put in `dist/` (GUI and demo files present; no
+  databases, local config, node_modules or tests), installs the wheel into a fresh
+  virtual environment outside the checkout and runs the installed `querystone --help`,
+  `demo`, `serve` and `search` from outside the checkout. Standard library only; needs
+  `uv`, a built GUI and network access for the dependencies. Run: `uv run python
+  tests/package/smoke.py dist`. CI job `package` runs it. The unit tests for the two
+  lookups it relies on are in `unit/api/test_api_static_errors.py` and
+  `unit/cli/test_cli_demo_library.py` and need no built wheel.
 - `golden/` — per-dialect expected SQL snapshots (ADR 0012); `trace_tool_errors*.clickhouse.sql`
   from the ClickHouse fixture, `paid_revenue*.mysql.sql` from the MySQL fixture.
 - `conftest.py` — shared fixtures, and the embedding guard (ADR 0023): tests NEVER

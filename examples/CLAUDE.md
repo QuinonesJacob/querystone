@@ -26,6 +26,12 @@ Files that exist now:
 | `connections.example.yml` | profile file for `QUERYSTONE_CONNECTIONS` |
 | `seed_warehouse.py` → `warehouse.duckdb` | synthetic tables `accounts`, `deals`, `invoices` |
 
+The wheel bundles what `querystone demo` reads (ADR 0030): `seed_warehouse.py`, the
+queries, the `.annotations.yml` files and `connections.example.yml`, listed one by one
+under `[tool.hatch.build.hooks.custom.bundle]` in `pyproject.toml`. A new file the demo
+reads must be added to that list (a CLI unit test runs the demo from exactly the listed
+files).
+
 If something does not clearly fit one of the above, it does not belong here.
 "Not forbidden" is not the same as "allowed."
 
