@@ -16,9 +16,9 @@ querystone.db
 connections.yml
 querystone-demo/
 env.sh
-# local server data from before the rename (ADR 0030): never commit it
-cteforge.db
-cteforge-demo/
 
 # agent worktrees
 .claude/worktrees/
+
+# macOS
+.DS_Store

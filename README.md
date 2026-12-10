@@ -1,7 +1,5 @@
 # Querystone
 
-Formerly cteforge.
-
 **Paste the SQL you already trust. No semantic model required.**
 
 Querystone is an open-source server (web GUI + MCP + HTTP API) that turns a team's trusted SQL
@@ -283,8 +281,7 @@ Layering is enforced by import-linter (`uv run lint-imports`). Each directory ha
 [0019 HTTP API and GUI](docs/decisions/0019-http-api-and-gui.md) ·
 [0020 warehouse connectors](docs/decisions/0020-warehouse-connectors.md) ·
 [0023 meaning search](docs/decisions/0023-meaning-search.md) ·
-[0029 GUI redesign](docs/decisions/0029-gui-redesign.md) ·
-[0030 renamed to Querystone](docs/decisions/0030-renamed-to-querystone.md).
+[0029 GUI redesign](docs/decisions/0029-gui-redesign.md).
 
 ## Development
 

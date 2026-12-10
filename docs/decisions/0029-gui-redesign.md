@@ -3,7 +3,7 @@
 Status: accepted · 2026-11-17 · implemented 2026-11-18 (see "as built" below) · amends ADR 0019, 0026, 0027
 
 ## Context
-The user produced a visual redesign (`cteforge redesign.html`: Library, Definition, Import,
+The user produced a visual redesign (HTML boards: Library, Definition, Import,
 Proposal review, Join map, User menu, Log; light and dark). Parts of it showed features
 Querystone does not have. The rule for building it: keep the look, stay true to the product,
 add no buttons or features the product does not have. Running queries is an agent's job
