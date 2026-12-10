@@ -2,6 +2,8 @@
 
 **Paste the SQL you already trust. No semantic model required.**
 
+![Querystone in 22 seconds: a trusted query becomes a template, an agent fills in typed values over MCP, a person approves a proposal, and every agent call is logged](docs/assets/querystone-demo.gif)
+
 Querystone is an open-source server (web GUI + MCP + HTTP API) that turns a team's trusted SQL
 into a library AI agents can search, reuse, change safely, and build on. A trusted query is
 kept as written; only the parts that change (a date range, a list of regions, a threshold)

@@ -5,6 +5,8 @@ Design doc and decision records. Project root: ../CLAUDE.md
 ## What belongs here (authoritative)
 - `DESIGN.md` — the single design document (what Querystone is and why).
 - `decisions/NNNN-slug.md` — one ADR per decision: Status, Context, Decision, Consequences.
+- `assets/` — images the README shows (the demo GIF). Keep each file small (under 10 MB);
+  no other media, no source files for them.
 
 If something does not clearly fit one of the above, it does not belong here.
 "Not forbidden" is not the same as "allowed."
